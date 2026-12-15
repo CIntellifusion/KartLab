@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#090d13" />
+    <title>KartLab · 深圳宝龙竞速 | 赛道复盘与模拟驾驶</title>
+    <meta name="description" content="用七圈车载视频复盘深圳宝龙赛道，在重建的 3D 赛道上挑战最快圈。" />
+    <meta property="og:title" content="KartLab · 深圳宝龙竞速" />
+    <meta property="og:description" content="从车载视频到 3D 赛道。对比走线，挑战 1:00.38。" />
+    <meta property="og:image" content="https://cintellifusion.github.io/KartLab/assets/analyst.jpg" />
+    <link rel="icon" href="assets/mark.svg" />
+    <link rel="stylesheet" href="assets/project.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="logo">
+          <svg viewBox="0 0 41 30" aria-hidden="true">
+            <path d="M0 27 16 3h6L6 27Z" fill="#f2f6f8" />
+            <path d="M10 27 26 3h7L17 27ZM31.5 9.7 41 27h-8.5l-5.6-10Z" fill="#66f4d3" /></svg
+          ><b>KART<em>LAB</em></b>
+        </div>
+        <nav>
+          <a class="code" href="https://github.com/CIntellifusion/KartLab"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m7 6-6 6 6 6M17 6l6 6-6 6M15 3 9 21" /></svg
+            >GitHub</a
+          >
+          <a
+            class="download"
+            href="https://github.com/CIntellifusion/KartLab/releases/latest/download/KartLab-Shenzhen.zip"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+            >下载离线版</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="circuit" aria-label="赛道信息">
+        <div>
+          <div class="kicker"><i></i>SHENZHEN &nbsp;/&nbsp; BAOLONG CIRCUIT</div>
+          <h1>深圳宝龙竞速</h1>
+        </div>
+        <dl>
+          <div>
+            <dt>赛道估长</dt>
+            <dd>797 <small>m</small></dd>
+          </div>
+          <div>
+            <dt>弯道组</dt>
+            <dd>13</dd>
+          </div>
+          <div>
+            <dt>视频最快圈</dt>
+            <dd>1:00.38</dd>
+          </div>
+        </dl>
+      </section>
+      <section class="tools" aria-label="选择应用">
+        <a class="app analyst" href="analyst/index.html">
+          <div class="visual">
+            <img src="assets/analyst.jpg" alt="宝龙赛道 3D 走线与弯道标记" width="1362" height="764" />
+          </div>
+          <div class="caption">
+            <div class="mode">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5L10 4l5 16 3-10 2 3h2" /></svg
+              >ANALYST
+            </div>
+            <h2>赛道复盘</h2>
+            <p>对照 7 圈车载画面，看每个弯的走线和速度变化。</p>
+            <span class="go"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
+            ></span>
+          </div>
+        </a>
+        <a class="app simulator" href="analyst/drive.html">
+          <div class="visual">
+            <img src="assets/simulator.jpg" alt="模拟器中的红色 04 号卡丁车" width="1322" height="874" />
+          </div>
+          <div class="caption">
+            <div class="mode">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.4" />
+                <circle cx="12" cy="12" r="2" />
+                <path d="M3 10Q12 7 21 10M3 11.5Q10.5 12.5 10.5 21M21 11.5Q13.5 12.5 13.5 21" /></svg
+              >SIMULATOR
+            </div>
+            <h2>模拟驾驶</h2>
+            <p>驾驶 04 号卡丁车，在重建的赛道上挑战第 4 圈。</p>
+            <span class="go"
+              ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg
+            ></span>
+          </div>
+        </a>
+      </section>
+      <footer>
+        <span>2026.12.13 &nbsp; / &nbsp; DJI Osmo Action 6</span
+        ><a href="analyst/fastest-lap.mp4"
+          ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 19 12 6 20z" /></svg>观看最快圈</a
+        >
+      </footer>
+    </main>
+  </body>
+</html>

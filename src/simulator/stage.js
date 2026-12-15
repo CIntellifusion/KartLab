@@ -1,0 +1,229 @@
+import * as T from 'three'
+import { makeKart } from './kart.js'
+import { texture } from './landscape.js'
+import { buildVenue } from './venue.js'
+import { angle, lookup, sample, refTime, clamp, mix } from './track.js'
+export async function initStage(canvas) {
+  const renderer = new T.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+    alpha: false,
+  })
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFSoftShadowMap
+  renderer.shadowMap.autoUpdate = false
+  const scene = new T.Scene(),
+    cam = new T.PerspectiveCamera(48, 1, 0.047, 640)
+  scene.fog = new T.FogExp2(0xd3e4e8, 0.0068)
+  const { sky, guide, lamp } = await buildVenue(scene)
+  const light = new T.DirectionalLight(0xffefd3, 2.45)
+  light.position.set(-31, 119, -41)
+  light.target.position.set(14, 0, 53)
+  light.castShadow = true
+  light.shadow.mapSize.set(2048, 2048)
+  Object.assign(light.shadow.camera, {
+    left: -113,
+    right: 113,
+    bottom: -113,
+    top: 113,
+    near: 10,
+    far: 320,
+  })
+  light.shadow.camera.updateProjectionMatrix()
+  light.shadow.normalBias = 0.026
+  light.shadow.bias = -0.00016
+  const fill = new T.HemisphereLight(0xe6f4ff, 0x8796a1, 1.84)
+  const rim = new T.DirectionalLight(0xfff1e0, 0.59)
+  rim.position.set(4, 2, 6)
+  scene.add(light, light.target, fill, rim)
+  const kart = makeKart(),
+    ghost = makeKart()
+  scene.add(kart.group, ghost.group)
+  const ghostMat = new T.MeshBasicMaterial({
+    color: 0x76f8ff,
+    transparent: true,
+    opacity: 0.25,
+    depthWrite: false,
+  })
+  ghost.group.traverse((o) => {
+    if (o.isMesh) {
+      o.material = ghostMat
+      o.castShadow = false
+    }
+  })
+  const shade = texture(256, 256, (c, w, h) => {
+    c.filter = 'blur(12px)'
+    c.fillStyle = '#060c19ed'
+    c.beginPath()
+    c.roundRect(36, 35, 184, 186, 42)
+    c.fill()
+    c.filter = 'blur(5px)'
+    c.fillStyle = '#040711f4'
+    c.beginPath()
+    c.roundRect(53, 54, 150, 149, 17)
+    c.fill()
+  })
+  const shadow = new T.Mesh(
+    new T.PlaneGeometry(2.67, 1.87),
+    new T.MeshBasicMaterial({ transparent: true, map: shade, opacity: 0.88, depthWrite: false }),
+  )
+  shadow.rotation.x = -Math.PI / 2
+  shadow.position.y = 0.035
+  shadow.renderOrder = 2
+  kart.group.add(shadow)
+  const pathShade = shadow.clone()
+  pathShade.material = shadow.material.clone()
+  pathShade.material.opacity = 0.34
+  pathShade.position.set(0.28, 0.034, 0.45)
+  kart.group.add(pathShade)
+  let width = 0,
+    height = 0,
+    yaw = null,
+    lastView = -1,
+    roll = 0,
+    lat = 0,
+    prevMenu = null
+  let scale = Math.min(devicePixelRatio || 1, 1.5)
+  const resize = () => {
+    width = canvas.clientWidth
+    height = canvas.clientHeight
+    renderer.setPixelRatio(scale)
+    renderer.setSize(width, height, false)
+    cam.aspect = width / height
+    cam.updateProjectionMatrix()
+  }
+  resize()
+  function snap() {
+    yaw = null
+    roll = 0
+  }
+  function render(session, menu, view, count, dt, body = session.k) {
+    if (canvas.clientWidth !== width || canvas.clientHeight !== height) resize()
+    const k = body,
+      ratio = cam.aspect
+    const cockpit = !menu && view === 1
+    if (prevMenu !== menu) {
+      // Static shadow map for the circuit. In the grid view it includes the parked kart.
+      kart.group.traverse((m) => {
+        if (m.isMesh && m !== shadow && m !== pathShade) m.castShadow = menu
+      })
+      renderer.shadowMap.needsUpdate = true
+      prevMenu = menu
+    }
+    if (lastView !== view) {
+      snap()
+      lastView = view
+    }
+    guide.visible = !menu && session.opt.line
+    lamp.color.setHex(count > 0 ? 0xff3535 : 0x62ff89)
+    kart.update(menu ? -0.16 : k.steer, k.distance, k.brake, cockpit)
+    ghost.group.visible = false
+    if (!menu && session.opt.ghost && session.lap > 0 && session.time < refTime) {
+      const u = lookup(session.time, 0),
+        point = sample(u, 0, true)
+      const d = Math.hypot(k.x - point.x, k.z - point.z)
+      ghost.group.visible = d > 1.55 && d < 110
+      if (ghost.group.visible) {
+        ghostMat.opacity = clamp((d - 1.55) * 0.075, 0, 0.24)
+        ghost.group.position.set(point.x, 0.035, point.z)
+        ghost.group.rotation.y = -point.yaw
+        ghost.update(
+          angle(sample(u + 2, 0, true).yaw - point.yaw) * 0.45,
+          session.time * 13,
+          0,
+          false,
+        )
+      }
+    }
+    cam.clearViewOffset()
+    if (menu) {
+      kart.group.position.set(24, 0.012, 1.95)
+      kart.group.rotation.set(0, -1.1, 0)
+      const isTall = ratio < 0.9
+      cam.fov =
+        (2 *
+          Math.atan(isTall ? Math.max(0.56, 0.356 / ratio) : Math.max(0.34, 0.54 / ratio)) *
+          180) /
+        Math.PI
+      cam.position.set(27.52, 0.976, 2.99)
+      cam.lookAt(24, 0.61, 1.95)
+      cam.setViewOffset(
+        width,
+        height,
+        -(isTall ? 0.014 : 0.192) * width,
+        -(isTall ? 0.076 : 0.021) * height,
+        width,
+        height,
+      )
+      yaw = null
+    } else {
+      const motion = clamp(Math.abs(k.v) / 12, 0, 1.3)
+      const vibrations =
+        (Math.sin(k.distance * 7.48) * k.curb * 0.021 +
+          Math.sin(k.distance * 14) * k.grass * 0.013) *
+        motion
+      const y = 0.012 + vibrations + k.curb * 0.058 - k.grass * 0.076
+      kart.group.position.set(k.x, y, k.z)
+      kart.group.rotation.set(0, -k.yaw, 0)
+      if (yaw === null) {
+        yaw = k.yaw
+        lat = k.ay
+      }
+      yaw += angle(k.yaw - yaw) * (1 - Math.exp(-dt * 11))
+      lat = mix(lat, k.ay, 1 - Math.exp(-dt * 6))
+      const heading = cockpit ? k.yaw : yaw
+      const co = Math.cos(heading),
+        si = Math.sin(heading)
+      let x = -3.53,
+        h = 1.87,
+        pitch = 0.241,
+        side = 0.024 * lat
+      cam.fov = 54 + motion * 4
+      if (cockpit) {
+        x = -0.282
+        h = 0.886
+        pitch = 0.164 - k.ax * 0.004
+        side = 0.003 * lat
+        cam.fov = 68 + motion * 2
+      }
+      if (view === 2) {
+        x = -5
+        h = 4.65
+        pitch = 0.51
+        side = 0.03 * lat
+        cam.fov = 54
+      }
+      if (ratio < 1.23) cam.fov = Math.min(95, cam.fov + 26 * (1.23 - ratio))
+      cam.position.set(
+        k.x + co * x - si * side,
+        h + vibrations * (cockpit ? 0.74 : 0.25),
+        k.z + si * x + co * side,
+      )
+      const aim =
+        heading + (cockpit ? 0.05 : 0.116 * clamp(ratio, 0.32, 1) * clamp(motion, 0.35, 1)) * k.r
+      cam.lookAt(
+        cam.position.x + Math.cos(aim),
+        cam.position.y - Math.tan(pitch),
+        cam.position.z + Math.sin(aim),
+      )
+      roll = mix(roll, lat * (cockpit ? 0.0033 : 0.0017), 1 - Math.exp(-dt * 6))
+      cam.rotateZ(roll)
+    }
+    cam.updateProjectionMatrix()
+    sky.position.copy(cam.position)
+    renderer.render(scene, cam)
+  }
+  return {
+    render,
+    resize,
+    snap,
+    renderer,
+    cam,
+    scene,
+    quality(value) {
+      scale = Math.min(devicePixelRatio || 1, value)
+      resize()
+    },
+  }
+}

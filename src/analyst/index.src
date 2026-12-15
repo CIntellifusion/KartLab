@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#090c12" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%230b1018%22/%3E%3Cpath%20d%3D%22M4%2036%2020%2012h6L10%2036Z%22%20fill%3D%22%23f2f6f8%22/%3E%3Cpath%20d%3D%22M14%2036%2030%2012h7L21%2036ZM35%2019%2045%2036h-8.5L31%2026Z%22%20fill%3D%22%2366f4d3%22/%3E%3C/svg%3E" />
+    <title>KART LAB · 深圳宝龙竞速 | 卡丁车复盘</title>
+    <style>
+      __CSS__
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <header id="head">
+        <div class="head-brand">
+          <a class="logo" href="../index.html" aria-label="KartLab 项目首页" title="返回项目首页"
+            ><svg viewBox="0 0 41 30" aria-hidden="true">
+              <path d="M0 27 16 3h6L6 27Z" fill="#f2f6f8" />
+              <path d="M10 27 26 3h7L17 27Z" fill="#66f4d3" />
+              <path d="M31.5 9.7 41 27h-8.5l-5.6-10Z" fill="#66f4d3" /></svg
+            ><strong>KART<em>LAB</em></strong></a
+          >
+          <h1>卡丁车复盘</h1>
+        </div>
+        <div class="head-meta">
+          <span class="hgroup"><i data-icon="calendar"></i>2026.12.13</span
+          ><span class="hgroup"><i data-icon="helmet"></i>深圳宝龙竞速</span>
+          <button id="info" aria-label="数据说明"><i data-icon="info"></i><span>数据说明</span></button>
+          <button id="report" class="reportBtn"><i data-icon="file"></i>复盘报告</button>
+          <a id="drive" href="drive.html"><i data-icon="wheel"></i>模拟驾驶</a>
+        </div>
+      </header>
+      <div id="workspace">
+        <section class="panel" id="stage" aria-label="交互赛道地图">
+          <canvas id="world" aria-label="点击赛道可跳到相应的车载视角"></canvas>
+          <canvas id="annotations" aria-hidden="true"></canvas>
+          <div id="pins"></div>
+          <div class="mapTitle">
+            <i data-icon="course"></i><span id="maplabel">赛道走线</span
+            ><button id="mapInfo" aria-label="查看走线与估算说明" title="查看走线与估算说明">
+              <i data-icon="help"></i>
+            </button>
+          </div>
+          <div class="camera-modes" aria-label="赛道视角">
+            <button id="tilt" aria-pressed="true"><i data-icon="box"></i>3D</button>
+            <button id="top" aria-pressed="false"><i data-icon="grid"></i>俯视</button>
+            <button id="follow" aria-pressed="false"><i data-icon="cam"></i>跟车</button>
+          </div>
+          <div class="mapTools">
+            <div>
+              <button id="plus" title="放大" aria-label="放大"><i data-icon="plus"></i></button
+              ><button id="minus" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+            </div>
+            <button id="reset" title="重置视角" aria-label="重置视角"><i data-icon="center"></i></button>
+          </div>
+          <div class="mapFooter">
+            <div class="map-legend">
+              <b>速度趋势</b><span><i style="--c: var(--rise)"></i>加速</span
+              ><span><i style="--c: var(--cruise)"></i>平稳</span
+              ><span><i style="--c: var(--fall)"></i>减速</span
+              ><span><i style="--c: var(--unknown)"></i>不确定</span>
+            </div>
+            <div class="help">
+              <i data-icon="mouse"></i><span id="maphelp">拖动旋转 · 滚轮缩放</span>
+            </div>
+          </div>
+          <div id="dualView">
+            <div class="dualBar">
+              <h2>双圈对比</h2>
+              <label
+                >对照圈
+                <span class="chooser"
+                  ><select id="ref" aria-label="选择对照圈"></select
+                  ><i data-icon="down"></i></span></label
+              ><button id="return"><i data-icon="course"></i>返回赛道</button>
+            </div>
+            <div class="movie">
+              <video id="compareFilm" muted playsinline preload="none" src="onboard.mp4"></video>
+              <div class="movieTop"><span id="otherStamp"></span></div>
+            </div>
+            <div class="dualFoot">
+              <span>对照估速</span><b id="otherSpeed"></b><span>主圈时间差</span><b id="delta"></b
+              ><span class="fill"></span><span class="tip">按弯道进度对齐</span>
+            </div>
+          </div>
+        </section>
+        <aside class="panel" id="aside">
+          <div class="movie" id="movie">
+            <video muted playsinline preload="auto" id="film" src="onboard.mp4"></video>
+            <div class="movieTop">
+              <span><i data-icon="cam"></i>车载视角</span><span id="lapTag"></span>
+            </div>
+            <div class="movieHud">
+              <button id="videoPlay" aria-label="播放或暂停"></button
+              ><span>原片 <strong id="stamp"></strong></span><span class="fill"></span
+              ><button id="mute"></button
+              ><button id="full" title="全屏" aria-label="全屏"><i data-icon="full"></i></button>
+            </div>
+            <div id="unavailable">
+              请将 onboard.mp4 与此页面放在同一目录。<br />仍可使用赛道及时间轴。
+            </div>
+          </div>
+          <div id="context">
+            <div class="aside-heading">
+              <span id="turnID"></span>
+              <h2 id="turnTitle"></h2>
+              <div class="fill"></div>
+              <div class="sm-btn">
+                <button id="prev" title="上一弯" aria-label="上一弯"><i data-icon="left"></i></button
+                ><button id="next" title="下一弯" aria-label="下一弯"><i data-icon="right"></i></button>
+              </div>
+            </div>
+            <dl class="metrics">
+              <div>
+                <dt><i data-icon="heading"></i>行驶方向</dt>
+                <dd id="direction"></dd>
+              </div>
+              <div>
+                <dt><i data-icon="trend"></i>速度趋势</dt>
+                <dd id="motion"></dd>
+              </div>
+              <div>
+                <dt><i data-icon="gauge"></i>估算车速</dt>
+                <dd><span id="km"></span><small>km/h</small></dd>
+              </div>
+            </dl>
+            <p id="turnNote"></p>
+            <div id="sectorInfo">
+              <span id="sectorTag"></span><span class="fill"></span><span id="split"></span>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <section id="timeline" class="panel" aria-label="圈次与遥测时间轴">
+        <div class="timelineTop">
+          <div class="transport">
+            <button id="restart" aria-label="回到圈头" title="回到圈头">
+              <i data-icon="restart"></i>
+            </button>
+            <button id="play" aria-label="播放"></button>
+            <button id="loop" aria-label="单圈循环" title="单圈循环" aria-pressed="false">
+              <i data-icon="loop"></i>
+            </button>
+            <div class="clock"><b id="elapsed"></b><span>/</span><em id="duration"></em></div>
+            <div class="chooser">
+              <select id="rate" aria-label="播放速度">
+                <option value=".5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option></select
+              ><i data-icon="down"></i>
+            </div>
+            <button id="mode" title="双圈画面对比" aria-label="双圈画面对比" aria-pressed="false">
+              <i data-icon="dual"></i>双圈
+            </button>
+          </div>
+          <nav class="lapbar" id="tabs" aria-label="选择圈次"></nav>
+        </div>
+        <div class="plot">
+          <canvas
+            id="chart"
+            tabindex="0"
+            aria-label="估算车速、航向变化率和加减速状态。拖动或按方向键定位。"
+          ></canvas>
+        </div>
+      </section>
+    </main>
+    <script>
+      __CODE__
+    </script>
+    <!--__LICENSE__-->
+  </body>
+</html>

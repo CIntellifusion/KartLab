@@ -1,0 +1,21 @@
+深圳宝龙竞速｜赛道卫星影像对照
+
+Contains modified Copernicus Sentinel data 2026
+
+数据由 Element 84 Earth Search 提供检索，来自 Copernicus Sentinel-2 L2A 公开影像。
+两次观测均使用 49QHF 分幅，取 10 米级真彩色图的红色通道和近红外 B08。
+
+2026-10-07  ·  Sentinel-2A
+https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_49QHF_20261007_0_L2A
+
+2026-11-29  ·  Sentinel-2B
+https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_49QHF_20261129_0_L2A
+
+底图处理
+以近红外值与经缩放的真彩色红色通道之差除以两者之和，裁剪极端值。按 56% 和 44% 的权重融合两次观测，再拉伸对比度。图中绿色越亮，代表相对植被信号越强。该指标用于观察草地区域轮廓，未作标准 NDVI 标定。深色区也可能是屋顶、阴影或其他地物。
+
+解读范围
+场地匹配依据原片 02:18 的“宝龙竞速卡丁车公园”墙面、07:18 的“深圳宝龙竞速国际赛车会”门架，以及场地周围的道路、棚顶与弯道形状。两图使用同一底图、方向与比例。图中每段比例尺代表 10 米。黄色线为视频与相机运动数据重建的赛道中心线。卫星影像为重建提供场地轮廓与尺度约束，因此本图用于观察拟合结果，不能独立证明模型位置精度。原始像元约 10 米，插值放大无法识别精确路缘、弯心位置与车辆横向偏移，也不能验证实时车速。
+
+Copernicus 数据署名说明
+https://documentation.v1.dataspace.copernicus.eu/FAQ.html

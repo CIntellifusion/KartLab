@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%230b1018%22/%3E%3Cpath%20d%3D%22M4%2036%2020%2012h6L10%2036Z%22%20fill%3D%22%23f2f6f8%22/%3E%3Cpath%20d%3D%22M14%2036%2030%2012h7L21%2036ZM35%2019%2045%2036h-8.5L31%2026Z%22%20fill%3D%22%2366f4d3%22/%3E%3C/svg%3E" />
+    <title>宝龙竞速 · KartLab</title>
+    <style>
+      __CSS__
+    </style>
+  </head>
+  <body data-state="loading">
+    <canvas id="road" aria-label="深圳宝龙卡丁车赛道"></canvas>
+    <div id="loading">
+      <span class="brand"></span>
+      <div id="loadingText">正在载入宝龙赛道…</div>
+    </div>
+    <div id="home">
+      <div id="shade"></div>
+      <header>
+        <a class="brand" href="../index.html" target="_top" aria-label="KartLab 项目首页" title="返回项目首页"></a>
+        <span class="location"><i data-icon="pin"></i>深圳 · 宝龙竞速卡丁车公园</span>
+      </header>
+      <main>
+        <div class="eyebrow"><i data-icon="flag"></i>单人计时赛 <span>TIME TRIAL</span></div>
+        <h1>宝龙<em>竞速</em></h1>
+        <div id="specs">
+          <div>
+            赛道估长<strong>797 <small>m</small></strong>
+          </div>
+          <div>弯道组<strong>13</strong></div>
+          <div>视频最快圈<strong>1:00.38</strong></div>
+        </div>
+        <div class="actions">
+          <button id="start" class="primary">开始驾驶 <i data-icon="fast"></i></button>
+          <button id="setup"><i data-icon="tune"></i>车辆调校</button>
+        </div>
+        <div id="pb" hidden></div>
+      </main>
+      <footer>
+        <div class="keys">
+          <span><kbd>W</kbd> 油门</span>
+          <span><kbd>S</kbd> 刹车 / 倒车</span>
+          <span><kbd>A</kbd><kbd>D</kbd> 转向</span>
+          <span><kbd>C</kbd> 视角</span>
+          <span><kbd>R</kbd> 回正</span>
+          <span><kbd>Esc</kbd> 暂停</span>
+        </div>
+        <div class="mobileTip"><i data-icon="touch"></i>支持触屏驾驶 · 横屏视野更宽</div>
+        <div class="toggles">
+          <button data-toggle="ghost" role="switch">第 4 圈影子车</button>
+          <button data-toggle="line" role="switch">辅助走线</button>
+        </div>
+      </footer>
+    </div>
+    <aside id="tools">
+      <a class="reviewLink" href="index.html" id="review"><i data-icon="review"></i>赛道复盘</a>
+      <button id="sound" title="声音 (M)" aria-label="声音" data-icon="audio"></button>
+      <button id="help" title="驾驶指南 (H)" aria-label="驾驶指南" data-icon="help"></button>
+      <button id="view" title="切换视角 (C)" aria-label="切换视角" data-icon="camera"></button>
+      <button id="full" title="全屏 (F)" aria-label="全屏" data-icon="full"></button>
+      <button id="pause" title="暂停 (Esc)" aria-label="暂停" data-icon="pause"></button>
+    </aside>
+    <section id="hud">
+      <div class="timing">
+        <div id="lapTitle" class="accent">发车区</div>
+        <div id="time">0:00.00</div>
+        <div class="line">最佳 <b id="best">–:––.––</b></div>
+        <div class="line">上圈 <b id="last">–:––.––</b></div>
+      </div>
+      <div id="gap"><span>对比第 4 圈</span><strong id="delta">+0.00</strong></div>
+      <div id="minimap">
+        <canvas id="map" width="490" height="404"></canvas>
+        <div id="bend"></div>
+      </div>
+      <div id="speedometer">
+        <div id="gbar"></div>
+        <div id="tele"><b id="load">0.00</b> G <span id="surface">沥青</span></div>
+        <div class="readout"><i id="gear">D</i><strong id="speed">0</strong><span>km/h</span></div>
+        <div id="pedals">
+          <div><i id="brake"></i></div>
+          <div><i id="gas"></i></div>
+        </div>
+      </div>
+      <div id="count"></div>
+      <div id="notice" role="status"></div>
+      <div id="launch" hidden><b>W</b> 加速，过线开始计时</div>
+      <div id="warn"></div>
+      <div id="touch">
+        <button data-drive="left" aria-label="向左" data-icon="left"></button>
+        <button data-drive="right" aria-label="向右" data-icon="right"></button>
+        <button data-drive="reset" aria-label="回正" data-icon="reset"></button>
+        <button data-drive="brake">刹车</button>
+        <button data-drive="gas">油门</button>
+      </div>
+    </section>
+    <dialog id="panel">
+      <button id="close" aria-label="关闭" data-icon="close"></button>
+      <section id="tuning">
+        <h2>车辆调校</h2>
+        <div class="smalltitle">KART 04　/　干地</div>
+        <div id="sliders"></div>
+        <div class="note" id="source"></div>
+        <div class="dialogactions">
+          <button id="restore">恢复默认</button>
+          <button id="apply" class="primary">保存调校</button>
+        </div>
+      </section>
+      <section id="instructions">
+        <h2>驾驶指南</h2>
+        <div class="smalltitle">TIME TRIAL</div>
+        <dl>
+          <dt>油门 / 转向</dt>
+          <dd>W 加速，A / D 转向，也可以用方向键</dd>
+          <dt>制动 / 倒车</dt>
+          <dd>空格制动，按住 S 或 ↓ 刹停后倒车</dd>
+          <dt>视角 / 回正</dt>
+          <dd>C 切换跟车、驾驶舱和高位视角，R 回正</dd>
+          <dt>辅助 / 声音</dt>
+          <dd>L 切换走线，G 切换影子车，M 静音</dd>
+          <dt>暂停 / 全屏</dt>
+          <dd>Esc 或 P 暂停，F 全屏，H 打开指南</dd>
+        </dl>
+        <p>从发车格起步，通过方格线开始计时，可以连续刷圈。前一圈的出口速度会影响下一圈。回正时计时继续。</p>
+        <p>
+          辅助线根据第 4 圈估速着色。<b class="mint">青绿</b> 表示保持或提速，<b class="accent">黄</b>
+          表示减速，<b class="red">红</b> 表示较强减速。半透明影子车按这圈的示意走线回放，不会碰撞。
+        </p>
+        <p>
+          按键支持同时踩油门和转向。触屏可用双手操作。标准手柄用左摇杆转向、RT 加速、LT 刹车或倒车、Y
+          切视角、B 回正、菜单键暂停。
+        </p>
+        <button class="primary" id="understand">知道了</button>
+        <small class="credit">赛道轮廓参考了卫星影像。Contains modified Copernicus Sentinel data 2026.</small>
+      </section>
+      <section id="break">
+        <div class="smalltitle">PAUSED</div>
+        <h2>已暂停</h2>
+        <div id="summary"></div>
+        <div id="results"></div>
+        <div class="toggles">
+          <button role="switch" data-toggle="ghost">第 4 圈影子车</button>
+          <button role="switch" data-toggle="line">辅助走线</button>
+        </div>
+        <button id="resume" class="primary">继续驾驶 <i data-icon="fast"></i></button>
+        <div class="dialogactions">
+          <button id="again" data-label="restart">重新发车</button>
+          <button id="quit">返回主菜单</button>
+        </div>
+        <div class="pauseNav">
+          <button id="guide">驾驶指南</button>
+          <a class="reviewLink" href="index.html"><i data-icon="review"></i>赛道复盘</a>
+        </div>
+      </section>
+    </dialog>
+    <script>
+      __CODE__
+    </script>
+    <!--__LICENSE__-->
+  </body>
+</html>

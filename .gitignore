@@ -1,0 +1,14 @@
+# Private local footage, reconstruction scratch files and original offline build
+/KartLab/
+/work/
+/.venv/
+/*.mp4
+/*.zip
+/dist/
+node_modules/
+.DS_Store
+__pycache__/
+*.pyc
+.env
+.env.*
+src/simulator/test.html
