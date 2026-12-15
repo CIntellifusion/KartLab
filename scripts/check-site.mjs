@@ -14,7 +14,8 @@ try {
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(msg.text().slice(0, 160))
   })
-  page.setDefaultTimeout(30000)
+  // A cold Pages visit may have to fetch a new video range for every seek.
+  page.setDefaultTimeout(base.startsWith('https:') ? 120000 : 30000)
   await page.goto(base, { waitUntil: 'load' })
   for (const [width, height] of [
     [1440, 880],
@@ -39,6 +40,8 @@ try {
   }
   await page.setViewportSize({ width: 1360, height: 825 })
   await page.click('.analyst')
+  await page.waitForLoadState('domcontentloaded')
+  await page.waitForSelector('#film', { state: 'attached' })
   await page.waitForFunction(() => film.readyState >= 2 && film.currentTime > 250)
   await page.click('#tabs button:nth-child(7)')
   await page.click('#next')
@@ -60,12 +63,14 @@ try {
   assert.ok(await page.evaluate(() => !film.paused && !compareFilm.paused))
   await page.click('#drive')
   const frame = page.frameLocator('#driveFrame')
-  await frame.locator('#review').click()
+  await frame.locator('body[data-state="menu"] #review').click()
   await page.waitForSelector('#drive', { state: 'visible' })
   assert.ok(await page.evaluate(() => film.paused && compareFilm.paused && film.currentTime > 438))
+  console.log('Returned to the selected lap')
   await page.click('.logo')
   await page.click('.simulator')
-  await page.waitForSelector('#start')
+  await page.waitForLoadState('domcontentloaded')
+  await page.waitForSelector('body[data-state="menu"] #start')
   await page.keyboard.down('w')
   await page.waitForFunction(() => Number(document.getElementById('speed').textContent) > 25)
   await page.keyboard.up('w')
