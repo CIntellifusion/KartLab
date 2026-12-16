@@ -95,6 +95,7 @@ function muted() {
   $('sound').setAttribute('aria-pressed', enabled)
 }
 muted()
+document.body.dataset.camera = view
 $('sound').onclick = () => {
   enabled = !enabled
   muted()
@@ -274,8 +275,9 @@ function reset() {
 function camera() {
   view = (view + 1) % 3
   write('camera', view)
+  document.body.dataset.camera = view
   dirty = true
-  flash(['跟车视角', '驾驶舱', '高位视角'][view], 1)
+  flash(['跟车视角', '头盔视角', '高位视角'][view], 1)
 }
 $('start').onclick = $('again').onclick = start
 $('pause').onclick = pause

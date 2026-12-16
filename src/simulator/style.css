@@ -376,8 +376,47 @@ kbd {
 [aria-checked='true']:after {
   background: radial-gradient(circle at 24px, #111925 6.3px, transparent 7px), var(--yellow);
 }
+/* 头盔面罩位于场景和 HUD 之间，柔化画面但保留仪表清晰度。 */
+#visor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  isolation: isolate;
+  overflow: hidden;
+  display: none;
+  pointer-events: none;
+  background:
+    radial-gradient(115% 88% at 50% 45%, transparent 45%, #05090f7a 76%, #03060af2 100%),
+    linear-gradient(180deg, #03060acf, transparent 16%),
+    linear-gradient(0deg, #03060a9e, transparent 12%);
+  background-color: #f2cf650d;
+  -webkit-backdrop-filter: blur(0.35px);
+  backdrop-filter: blur(0.35px);
+}
+#visor .helmet-shell {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+#visor::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(165deg, #fff0ba0a, transparent 30%, transparent 72%, #ead18308);
+  -webkit-backdrop-filter: blur(1.1px);
+  backdrop-filter: blur(1.1px);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 38%, #000 82%);
+  mask-image: radial-gradient(ellipse at 50% 45%, transparent 38%, #000 82%);
+}
+body[data-camera='1'][data-state='race'] #visor,
+body[data-camera='1'][data-state='pause'] #visor {
+  display: block;
+}
 /* Driving instruments */
 #hud {
+  z-index: 1;
   --edge: max(24px, 2.65vw);
   pointer-events: none;
   background: linear-gradient(#08112362, transparent 22%, transparent 72%, #0811234f);
