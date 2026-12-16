@@ -3,6 +3,7 @@ import { makeKart } from './kart.js'
 import { texture } from './landscape.js'
 import { buildVenue } from './venue.js'
 import { makeVisorEffect } from './visor.js'
+import { makeHelmetMotion } from './helmet-motion.js'
 import {
   angle,
   lookup,
@@ -17,8 +18,8 @@ import {
   at,
   wrap,
 } from './track.js'
-// 相对于初版的震动强度；平滑和频率限制独立保留。
-const helmetMotion = 0.4
+const gravity = 9.80665,
+  maxHelmetRoll = Math.PI / 12
 export async function initStage(canvas) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -30,6 +31,7 @@ export async function initStage(canvas) {
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   const renderVisor = makeVisorEffect(renderer)
+  const headMotion = makeHelmetMotion()
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(48, 1, 0.047, 640)
   scene.fog = new T.FogExp2(isShanghai ? 0x929ba8 : 0xd3e4e8, isBaolong ? 0.0068 : 0.0058)
@@ -120,11 +122,8 @@ export async function initStage(canvas) {
     roll = 0,
     lat = 0,
     headYaw = 0,
-    hitShake = 0,
-    helmetBob = 0,
     helmetPitch = null,
     visorMotion = 0,
-    clock = 0,
     prevMenu = null
   let scale = Math.min(devicePixelRatio || 1, 1.5)
   const resize = () => {
@@ -140,18 +139,15 @@ export async function initStage(canvas) {
     yaw = null
     roll = 0
     headYaw = 0
-    hitShake = 0
-    helmetBob = 0
     helmetPitch = null
     visorMotion = 0
+    headMotion.reset()
   }
   function render(session, menu, view, count, dt, body = session.k) {
     if (canvas.clientWidth !== width || canvas.clientHeight !== height) resize()
     const k = body,
       ratio = cam.aspect
     const helmet = !menu && view === 1
-    clock += dt
-    hitShake = Math.max(hitShake * Math.exp(-dt * 4), k.hit || 0)
     if (prevMenu !== menu) {
       // Static shadow map for the circuit. In the grid view it includes the parked kart.
       kart.group.traverse((m) => {
@@ -213,11 +209,8 @@ export async function initStage(canvas) {
       const vibrations =
         (Math.sin(k.distance * 7.48) * k.curb * 0.021 + Math.sin(k.distance * 14) * k.grass * 0.013) *
         motion
-      // 以时间限制碎震频率，避免高速时按距离采样产生剧烈闪动。
-      const chatter =
-        (Math.sin(clock * Math.PI * 14) * 0.0026 +
-          Math.sin(clock * Math.PI * 22 + 1.7) * 0.0013) * motion * helmetMotion
-      const y = 0.012 + vibrations * (helmet ? helmetMotion : 1) + k.curb * 0.058 - k.grass * 0.076
+      const sway = helmet ? headMotion.update(k, dt) : null
+      const y = 0.012 + (helmet ? sway.y * 0.25 : vibrations) + k.curb * 0.058 - k.grass * 0.076
       kart.group.position.set(k.x, y, k.z)
       kart.group.rotation.set(0, -k.yaw, 0)
       if (yaw === null) {
@@ -234,8 +227,7 @@ export async function initStage(canvas) {
         pitch = 0.241,
         side = 0.024 * lat,
         rollTarget = lat * 0.0017,
-        aim = heading + 0.116 * clamp(ratio, 0.32, 1) * clamp(motion, 0.35, 1) * k.r,
-        jolt = 0
+        aim = heading + 0.116 * clamp(ratio, 0.32, 1) * clamp(motion, 0.35, 1) * k.r
       cam.fov = 54 + motion * 4
       if (helmet) {
         // The head looks where the kart will be in a moment, so it turns into
@@ -249,26 +241,17 @@ export async function initStage(canvas) {
         // counter-steers towards the corner, so the horizon rolls one way and
         // the view turns the other.
         // 入弯的慢速外倾独立于路面碎震强度，让面罩开口内的地平线明显倾斜。
-        const lean = clamp(lat * 0.018, -0.2, 0.2)
-        jolt = hitShake * 0.02 * helmetMotion
+        const lean = clamp(lat * 0.018, -0.2, 0.2) * sway.activity
         // 双眼之间的中心眼点，没有固定的侧置相机偏移。
         x = -0.252
-        helmetBob = mix(
-          helmetBob,
-          chatter * 1.4 + vibrations * 0.86 * helmetMotion + jolt * Math.sin(clock * 32),
-          1 - Math.exp(-dt * 12)
-        )
-        h = 0.892 + helmetBob
-        const pitchTarget =
-          (isBaolong ? 0.164 : isShanghai ? 0.225 : 0.26) -
-          k.ax * 0.004 * helmetMotion +
-          chatter * 0.6 +
-          jolt * Math.cos(clock * 28) * 0.6
+        h = 0.892
+        const pitchTarget = isBaolong ? 0.164 : isShanghai ? 0.225 : 0.26
         helmetPitch = mix(helmetPitch ?? pitchTarget, pitchTarget, 1 - Math.exp(-dt * 4))
-        pitch = helmetPitch
+        pitch = helmetPitch + sway.pitch
         side = -0.45 * lean
-        rollTarget = lean * 0.7
-        aim = heading + headYaw
+        // 使用实际侧向加速度并缩小增益：0.5 G 约 8.9°，达到 1 G 时封顶 15°。
+        rollTarget = clamp(Math.atan2(lat, gravity) / 3, -maxHelmetRoll, maxHelmetRoll)
+        aim = heading + headYaw + sway.yaw
         cam.fov = 70
       }
       if (view === 2) {
@@ -284,15 +267,22 @@ export async function initStage(canvas) {
         h + (helmet ? 0 : vibrations * 0.25),
         k.z + si * x + co * side
       )
+      if (helmet) {
+        // 竖直沿地面的 Y 轴，前后与左右只使用车辆水平朝向；不随头盔侧倾旋转。
+        cam.position.x += co * sway.x - si * sway.z
+        cam.position.y += sway.y
+        cam.position.z += si * sway.x + co * sway.z
+      }
       cam.lookAt(
         cam.position.x + Math.cos(aim),
         cam.position.y - Math.tan(pitch),
         cam.position.z + Math.sin(aim)
       )
       if (helmet)
-        roll += clamp((rollTarget - roll) * (1 - Math.exp(-dt * 2.5)), -0.2 * dt, 0.2 * dt)
+        roll += clamp((rollTarget - roll) * (1 - Math.exp(-dt * 5)), -1.2 * dt, 1.2 * dt)
       else roll = mix(roll, rollTarget, 1 - Math.exp(-dt * 6))
-      cam.rotateZ(roll + (helmet ? helmetBob * 0.5 : 0) + jolt * Math.sin(clock * 26) * 0.35)
+      // 叠加小幅晃动后仍执行硬限位，防止总倾斜超过 ±15°。
+      cam.rotateZ(helmet ? clamp(roll + sway.roll, -maxHelmetRoll, maxHelmetRoll) : roll)
     }
     cam.updateProjectionMatrix()
     sky.position.copy(cam.position)
