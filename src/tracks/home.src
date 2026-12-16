@@ -15,22 +15,26 @@
   <body>
     <header>
       <div class="bar">
-        <div class="logo">
-          __WORDMARK__
-        </div>
+        <div class="logo">__WORDMARK__</div>
         <nav id="circuits" aria-label="选择赛道"></nav>
         <nav class="external" aria-label="项目链接">
-          <a class="code" href="https://github.com/CIntellifusion/KartLab"
+          <a class="import" href="import/index.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5" /></svg
+            >导入视频</a
+          >
+          <a class="code" aria-label="GitHub" href="https://github.com/CIntellifusion/KartLab"
             ><svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m7 6-6 6 6 6M17 6l6 6-6 6M15 3 9 21" /></svg
-            >GitHub</a
+            ><span>GitHub</span></a
           >
           <a
             class="download"
-            href="https://github.com/CIntellifusion/KartLab/releases/download/v1.1.0/Real2Sim-Lab.zip"
+            aria-label="下载离线版"
+            href="https://github.com/CIntellifusion/KartLab/releases/download/v__VERSION__/__ARCHIVE__.zip"
             ><svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
-            >下载离线版</a
+            ><span>下载离线版</span></a
           >
         </nav>
       </div>
@@ -39,10 +43,14 @@
       <section class="circuit" aria-live="polite" aria-label="赛道信息">
         <div>
           <div class="kicker"><i></i>SHENZHEN &nbsp;/&nbsp; BAOLONG CIRCUIT</div>
-          <h1>深圳宝龙竞速</h1><small id="provisional" hidden>场名待确认</small>
+          <h1>深圳宝龙竞速</h1>
+          <small id="provisional" hidden>场名待确认</small>
         </div>
         <dl>
-          <div><dt>完整圈</dt><dd>7</dd></div>
+          <div>
+            <dt>完整圈</dt>
+            <dd>7</dd>
+          </div>
           <div>
             <dt>赛道估长</dt>
             <dd>797 <small>m</small></dd>

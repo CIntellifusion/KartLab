@@ -207,7 +207,24 @@ for (const track of catalog) {
   await bundle('simulator', 'main.js', testing ? 'src/simulator/test.html' : web + '/drive.html')
 }
 if (!testing && !only) {
+  const { outputFiles } = await build({
+    entryPoints: ['src/import/app.js'],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    target: 'es2022',
+    minify: true,
+  })
+  const importer = brand(read('src/import/index.src'))
+    .replace('__CSS__', () => read('src/import/style.css'))
+    .replace('__LICENSE__', () => license)
+    .replace('__CODE__', () => outputFiles[0].text.replace(/<\/script/gi, '<\\/script'))
+  mkdirSync('docs/import', { recursive: true })
+  writeFileSync('docs/import/index.html', importer)
+  console.log('docs/import/index.html')
   const home = read('src/tracks/home.src')
+    .replace('__VERSION__', json('package.json').version)
+    .replace('__ARCHIVE__', name.replaceAll(' ', '-'))
     .replace('__CATALOG__', () => JSON.stringify(summaries))
     .replace('__HOME__', () => read('src/tracks/home.js'))
   writeFileSync('docs/index.html', brand(home))

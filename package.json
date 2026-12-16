@@ -1,19 +1,20 @@
 {
-  "name": "real2sim-lab",
+  "name": "cart-real2sim-lab",
   "private": true,
-  "version": "1.1.0",
-  "description": "Real2Sim Lab on-board video analysis and 3D kart simulator for three practice sessions",
+  "version": "1.2.0",
+  "description": "Cart Real2Sim Lab · Local onboard video analysis, track reconstruction and 3D kart simulation",
   "type": "module",
   "engines": {
     "node": ">=22.12"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test src/simulator/test.js src/simulator/course-test.js",
+    "test": "node --test src/simulator/test.js src/simulator/course-test.js src/import/estimate.test.js",
     "test:browser": "npm run build && node src/analyst/drive-qa.cjs && node src/simulator/qa.cjs && node scripts/build.mjs --test && node src/simulator/lap-qa.cjs",
     "preview": "python3 -m http.server 8080 --bind 127.0.0.1 --directory docs",
     "release": "npm run build && npm test && python3 scripts/package.py",
-    "test:circuits": "node scripts/check-circuits.mjs"
+    "test:circuits": "node scripts/check-circuits.mjs",
+    "test:import": "node scripts/check-import.mjs"
   },
   "dependencies": {
     "three": "0.180.0"

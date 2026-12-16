@@ -1262,7 +1262,7 @@ dialog button:not([id='close'], [role='switch']) {
     width: 29px;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 424px) {
   #tools {
     gap: 4px;
   }
@@ -1339,5 +1339,13 @@ dialog button:not([id='close'], [role='switch']) {
   }
   header .brand svg {
     width: 20px;
+  }
+}
+@media (max-width: 360px) {
+  header {
+    left: 10px;
+  }
+  header .brand svg {
+    display: none;
   }
 }

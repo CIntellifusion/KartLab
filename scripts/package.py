@@ -11,7 +11,7 @@ NAME = json.loads((ROOT / 'src/brand.json').read_text())['name']
 OUT = ROOT / 'dist' / (NAME.replace(' ', '-') + '.zip')
 OUT.parent.mkdir(exist_ok=True)
 mandatory = [
-    'index.html', 'analyst/index.html', 'analyst/drive.html',
+    'index.html', 'import/index.html', 'analyst/index.html', 'analyst/drive.html',
     'analyst/onboard.mp4', 'analyst/fastest-lap.mp4',
     'analyst/data/three-LICENSE.txt', 'analyst/data/sources.txt',
 ]

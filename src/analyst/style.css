@@ -1552,7 +1552,7 @@ body.driving #app {
     height: 23px;
   }
 }
-@media (max-width: 389px) {
+@media (max-width: 424px) {
   .logo {
     font-size: 12px;
     gap: 4px;
@@ -1564,6 +1564,11 @@ body.driving #app {
     gap: 4px;
   }
   #report .icon {
+    display: none;
+  }
+}
+@media (max-width: 350px) {
+  .logo svg {
     display: none;
   }
 }

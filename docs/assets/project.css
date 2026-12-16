@@ -583,3 +583,44 @@ footer a {
     font-size: 14px;
   }
 }
+
+.external .import {
+  color: var(--mint);
+  white-space: nowrap;
+}
+.external a {
+  gap: 7px;
+}
+@media (min-width: 991px) and (max-width: 1240px), (max-width: 580px) {
+  .external {
+    gap: 12px;
+  }
+  .external a span {
+    display: none;
+  }
+  .external .code svg,
+  .external .download svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  .external .download {
+    padding: 5px;
+  }
+}
+@media (max-width: 406px) {
+  .external {
+    gap: 9px;
+  }
+  .external .import svg {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .external .download {
+    padding: 2px;
+  }
+  .external {
+    gap: 6px;
+  }
+}

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#090d13" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob: data:; media-src blob:; connect-src 'self' blob:; base-uri 'none'; form-action 'none'"
+    />
+    <title>导入视频 · __PROJECT__</title>
+    <link rel="icon" href="../assets/mark.svg" />
+    <style>
+      __CSS__
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <a class="logo" href="../index.html" aria-label="__PROJECT__ 首页">__WORDMARK__</a>
+        <a href="../index.html">返回赛道库 ↗</a>
+      </div>
+    </header>
+    <main>
+      <div class="intro row">
+        <div>
+          <small>VIDEO &nbsp;/&nbsp; TRACK BUILDER</small>
+          <h1>导入视频</h1>
+        </div>
+        <p>视频只在本机处理。离开页面前，请先导出结果。</p>
+      </div>
+      <div class="layout">
+        <section>
+          <div class="stage" id="drop">
+            <div id="empty">
+              <svg
+                width="54"
+                height="54"
+                viewBox="0 0 40 40"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <rect x="3" y="9" width="25" height="22" rx="5" />
+                <path d="M28 17l9-5v16l-9-5M10 20h11M15.5 14.5v11" />
+              </svg>
+              <h2>选择车载视频，或拖到这里</h2>
+              <p>固定前视镜头，连续拍到两次过线。推荐 MP4（H.264）。</p>
+              <div class="actions">
+                <button class="primary" id="pick">选择本地视频</button>
+                <button id="demo" hidden>试用上海示例 · 20 MB</button>
+              </div>
+            </div>
+            <input type="file" id="file" accept="video/*,.mov,.mp4" hidden />
+            <video id="film" playsinline controls muted hidden></video>
+          </div>
+          <div class="panel" id="timeline">
+            <div class="row">
+              <h2>01　标记过线</h2>
+              <button id="replace" class="text" hidden>更换视频</button>
+            </div>
+            <p id="message" role="status">以同一条线为准，每次经过时按 M 或点「标记过线」。</p>
+            <fieldset disabled id="controls" class="actions">
+              <button id="back" aria-label="后退 0.05 秒">−0.05</button>
+              <label class="input"
+                ><input
+                  id="seconds"
+                  aria-label="视频位置（秒）"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value="0.00"
+                />
+                秒</label
+              >
+              <button id="next" aria-label="前进 0.05 秒">+0.05</button>
+              <button class="primary" id="mark">标记过线 <kbd>M</kbd></button>
+            </fieldset>
+            <div id="markers" class="actions"></div>
+          </div>
+        </section>
+        <div class="stack">
+          <section class="panel">
+            <div class="row">
+              <h2>02　圈速分析</h2>
+              <button id="csv" class="text" disabled>导出 CSV ↓</button>
+            </div>
+            <p id="summary" aria-live="polite">相邻两次过线组成一个完整圈。</p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>圈次</th>
+                    <th>用时</th>
+                    <th>距最快</th>
+                    <th>画面</th>
+                  </tr>
+                </thead>
+                <tbody id="laps"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="row">
+              <h2>03　重建赛道</h2>
+              <small>实验功能</small>
+            </div>
+            <p>选一个无遮挡、无打转的完整圈。按俯视图选择行驶方向。</p>
+            <fieldset id="options" disabled>
+              <label
+                >参考圈<select id="lap">
+                  <option>等待标记</option>
+                </select></label
+              >
+              <label
+                >行驶方向<select id="direction">
+                  <option value="1">顺时针</option>
+                  <option value="-1">逆时针</option>
+                </select></label
+              >
+              <label
+                >全长（米）<input
+                  type="number"
+                  id="meters"
+                  min="1"
+                  max="100000"
+                  step="any"
+                  placeholder="选填"
+              /></label>
+              <button id="build" class="primary">生成 3D 草图</button>
+              <button id="draw">手动画线</button>
+            </fieldset>
+            <p id="status" role="status">从画面运动估算平面轮廓。没有实测全长时仅展示相对比例。</p>
+            <button id="cancel" hidden>取消采样</button>
+          </section>
+        </div>
+      </div>
+      <section class="panel" id="result" hidden>
+        <div class="row">
+          <h2 id="resultTitle">赛道草图</h2>
+          <div class="actions" id="drawing" hidden>
+            <button id="undo">撤销</button><button class="primary" id="closeLine">闭合路线</button>
+          </div>
+          <div class="actions" id="exports" hidden>
+            <button id="replay">回放此圈</button><button id="json">导出 JSON ↓</button
+            ><button class="primary" id="glb">导出 GLB ↓</button>
+          </div>
+        </div>
+        <p id="quality" role="status"></p>
+        <canvas id="path" width="1200" height="540" aria-label="手绘路线或俯视预览"></canvas>
+        <canvas id="model" aria-label="3D 赛道预览" hidden></canvas>
+        <p id="hint"></p>
+      </section>
+      <footer>
+        示意模型不含实测高程、路宽或抓地力。加入可驾驶赛道库前仍需校准。
+        <a
+          href="https://github.com/CIntellifusion/KartLab#readme"
+          target="_blank"
+          rel="noopener noreferrer"
+          >查看指南与贡献方式 ↗</a
+        >
+      </footer>
+    </main>
+    <script>
+      __CODE__
+    </script>
+    <!--__LICENSE__-->
+  </body>
+</html>

@@ -28,3 +28,7 @@ src/simulator/test.html
 /docs/*/data/*.jpg
 !/docs/*/data/finish-frames.jpg
 !/docs/assets/*.jpg
+/uploads/
+/*.MP4
+/*.mov
+/*.MOV
