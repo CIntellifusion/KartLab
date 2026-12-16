@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url'
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const id = process.argv[2]
 const D = JSON.parse(readFileSync('src/tracks/' + id + '/d.json'))
-const local = 'docs/' + id + '/'
+const track = JSON.parse(readFileSync('src/tracks/config.json')).find(t => t.id === id)
+const local = 'docs/' + track.folder + '/'
 const source = process.argv[3] ?? 'work/media/' + id + '.mp4'
 const img = (t) =>
   'data:image/jpeg;base64,' +
@@ -50,7 +51,7 @@ function card(t, name) {
 }
 try {
   const p = await browser.newPage({ viewport: { width: 1440, height: 850 }, deviceScaleFactor: 1.35 })
-  const title = id === 'xingang' ? '新港' : '上海'
+  const title = track.name
   async function figure(head, sub, cols, cards, path) {
     await p.setContent(
       `<meta charset="utf-8"><style>${css}</style><h1>${title}　/　${head}</h1><p>${sub}</p><main style="grid-template-columns:repeat(${cols},1fr)">${cards.join('')}</main>`
@@ -94,7 +95,7 @@ try {
     content:
       '.mapTitle,.mapFooter,.camera-modes,.mapTools{display:none!important}#stage{border-radius:0;border:none;background:#121922}',
   })
-  await p.locator('#stage').screenshot({ path: 'docs/assets/' + id + '-analyst.jpg', quality: 93 })
+  await p.locator('#stage').screenshot({ path: 'docs/assets/track-' + track.code + '-analyst.jpg', quality: 93 })
   await p.setViewportSize({ width: 1440, height: 915 })
   await p.goto(pathToFileURL(resolve(local + 'drive.html')).href)
   await p.waitForSelector('body[data-state=menu] #start')
@@ -105,7 +106,7 @@ try {
       '#home,#tools,body[data-state=menu] #home,body:not([data-state=loading]) #tools{display:none!important}',
   })
   await p.screenshot({
-    path: 'docs/assets/' + id + '-simulator.jpg',
+    path: 'docs/assets/track-' + track.code + '-simulator.jpg',
     quality: 93,
     clip: { x: 489, y: 191, width: 944, height: 624 },
   })

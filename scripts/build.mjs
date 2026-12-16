@@ -24,7 +24,8 @@ const laptime = (sec) => {
   return Math.floor(cs / 6000) + ':' + ((cs % 6000) / 100).toFixed(2).padStart(5, '0')
 }
 if (
-  new Set(catalog.map((c) => c.id)).size !== catalog.length ||
+  ['id', 'code', 'folder'].some((key) => new Set(catalog.map((c) => c[key])).size !== catalog.length) ||
+  catalog.some((c) => !/^\d{2}$/.test(c.code)) ||
   (only && !catalog.find((c) => c.id === only))
 )
   throw new Error('Invalid circuit selection')
@@ -72,7 +73,7 @@ for (const track of catalog) {
     )
     .join(' ')
   writeFileSync(
-    'docs/assets/' + id + '.svg',
+    'docs/assets/track-' + track.code + '.svg',
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 46"><path d="M' +
       path +
       ' Z" stroke="#eaf5ff" fill="none" stroke-width="2.5" stroke-linejoin="round"/></svg>'
@@ -156,8 +157,8 @@ for (const track of catalog) {
                       args.path.includes('report') ? 'session-report.js' : 'session-bends.js'
                     ),
                   }))
-                  builder.onResolve({ filter: /baolong\.glb$/ }, () => ({
-                    path: resolve(web, id + '.glb'),
+                  builder.onResolve({ filter: /track-01\.glb$/ }, () => ({
+                    path: resolve(web, 'track-' + track.code + '.glb'),
                   }))
                 },
               },
@@ -165,21 +166,13 @@ for (const track of catalog) {
       })
     ).outputFiles[0].text
     let html = brand(read(dir + 'index.src'))
-    if (!original)
-      html = html
-        .replaceAll('深圳宝龙竞速', track.title)
-        .replaceAll('2026.12.13', date)
-        .replaceAll(
-          '深圳 · 宝龙竞速卡丁车公园',
-          track.name + ' · ' + date + (track.temporaryName ? ' · 场名待确认' : '')
-        )
-        .replaceAll('深圳宝龙卡丁车赛道', track.name + '卡丁车赛道')
-        .replaceAll('宝龙<em>竞速</em>', track.name + '<em>竞速</em>')
-        .replaceAll('宝龙', track.name)
-        .replaceAll('第 4 圈', '第 ' + best + ' 圈')
-        .replace('797 <small>', length + ' <small>')
-        .replace('弯道组<strong>13', '弯道组<strong>' + count)
-        .replaceAll('1:00.38', clock)
+      .replaceAll('__CIRCUIT__', track.name)
+      .replaceAll('__NUMBER__', track.code)
+      .replaceAll('2026.12.13', date)
+      .replaceAll('第 4 圈', '第 ' + best + ' 圈')
+      .replace('797 <small>', length + ' <small>')
+      .replace('弯道组<strong>13', '弯道组<strong>' + count)
+      .replaceAll('1:00.38', clock)
     html = html.replace(
       isGame
         ? /<span class="location">([^<]*<i[^>]+><\/i>[^<]+)<\/span>/
@@ -194,11 +187,11 @@ for (const track of catalog) {
     )
     if (!html.includes('id="chooseTrack"')) throw new Error('Missing circuit selector: ' + id)
     html = html
-      .replaceAll('../index.html', '../index.html#' + id)
+      .replaceAll('../index.html', '../index.html#track-' + track.code)
       .replace('__CSS__', () => read(dir + 'style.css') + selectorCss)
       .replace('__CODE__', () => switcher + ';' + js.replace(/<\/script/gi, '<\\/script'))
       .replace('__LICENSE__', () => license)
-    if (!html.includes(license) || /__CODE__|__CSS__|__LICENSE__/.test(html))
+    if (!html.includes(license) || /__CODE__|__CSS__|__LICENSE__|__CIRCUIT__|__NUMBER__/.test(html))
       throw new Error('Unresolved placeholders in ' + out)
     writeFileSync(out, html)
     console.log(out)

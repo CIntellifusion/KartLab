@@ -17,7 +17,8 @@ root = Path(__file__).resolve().parents[1]
 data = json.loads((args.timings or root/'src'/ 'tracks'/args.id/'d.json').read_text())
 k = data['best']
 start,end = data['cross'][k:k+2]
-out = root/'docs'/args.id
+catalog = json.loads((root/'src/tracks/config.json').read_text())
+out = root/'docs'/next(t['folder'] for t in catalog if t['id'] == args.id)
 
 def make(file, offset, duration, vf, af, rate, fps):
     assert args.source.resolve() != (out/file).resolve()

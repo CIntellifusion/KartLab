@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import raw from '../../docs/analyst/baolong.glb'
+import raw from '../../docs/analyst/track-01.glb'
 import { icon } from './icons.js'
 
 const $ = (id) => document.getElementById(id),

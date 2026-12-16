@@ -59,7 +59,7 @@ export function contents(D) {
     </div>`
   const explanation = `
     <h3>${track.name} · ${laps.length} 个完整计时圈</h3>
-    <p>${track.temporaryName ? '“上海”是本次练习的暂用名，具体场地待确认。' : ''}${track.timing} 录像帧率约 29.97 fps。只计两次连续通过参照物的区间，按原片时间轴回看。</p>
+    <p>${track.timing} 录像帧率约 29.97 fps。只计两次连续通过参照物的区间，按原片时间轴回看。</p>
     <div class="kl-actions"><a href="data/finish-frames.jpg" target="_blank" rel="noopener">逐次过线画面 ↗</a></div>
     <div class="kl-block"><h3>模型与车速</h3>
     <p>${track.evidence} 模型中线约 ${Math.round(D.d.at(-1))} 米，示意路宽约 ${D.width} 米。按平面闭合建模，模型里的护墙、看台和树木只用于辨认环境。</p>
@@ -68,7 +68,7 @@ export function contents(D) {
   const files = `
     <div class="kl-block"><h3>视频、模型与数据</h3><div class="kl-actions">
       <a href="fastest-lap.mp4" target="_blank" rel="noopener">最快圈视频 ↗</a>
-      <a href="${track.id}.glb" download>3D 模型 GLB</a>
+      <a href="track-${track.code}.glb" download="track-${track.code}.glb">3D 模型 GLB</a>
       <a href="data/laps.csv" download>圈时 CSV</a>
       <a href="data/corners.csv" download>逐弯对比 CSV</a>
       <a href="data/telemetry.csv" download>逐点遥测 CSV</a>

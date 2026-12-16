@@ -1,7 +1,7 @@
 {
   "name": "cart-real2sim-lab",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Cart Real2Sim Lab · Local onboard video analysis, track reconstruction and 3D kart simulation",
   "type": "module",
   "engines": {

@@ -138,16 +138,15 @@ function decals(parent) {
   c.font = 'italic 900 170px Arial, sans-serif'
   c.fillText('04', 123, 99)
   c.fillStyle = venue === 'xingang' ? '#4ed6ff' : '#ff315d'
-  c.font = isBaolong ? 'italic 900 89px Arial, sans-serif' : 'italic 900 68px Arial, sans-serif'
-  if (isBaolong) c.fillText('BL RACING', 647, 76)
-  else c.fillText(brand.name, 636, 76, 484)
+  c.font = 'italic 900 68px Arial, sans-serif'
+  c.fillText(brand.name, 636, 76, 484)
   for (const x of [298, 911])
     for (let i = 0; i < 3; i++)
       for (let j = 0; j < 3; j++)
         if ((i + j) % 2 === 0) c.fillRect(x + 26 * i - 7 * j, 34 + 24 * j, 26, 24)
   c.fillStyle = '#f5f4ec'
   c.font = 'italic 900 165px Arial, sans-serif'
-  c.fillText(venue.toUpperCase(), 512, 295, 1000)
+  c.fillText('TIME TRIAL', 512, 295, 960)
   c.fillStyle = '#fff'
   for (let i = 0; i < 4; i++) c.fillRect(11 + i * 62, 423, 48, 45)
   c.fillStyle = venue === 'xingang' ? '#32b8ee' : '#f8315b'

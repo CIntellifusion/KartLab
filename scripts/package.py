@@ -15,11 +15,13 @@ mandatory = [
     'analyst/onboard.mp4', 'analyst/fastest-lap.mp4',
     'analyst/data/three-LICENSE.txt', 'analyst/data/sources.txt',
 ]
-for track in json.loads((ROOT/'src/tracks/config.json').read_text()):
+tracks = json.loads((ROOT/'src/tracks/config.json').read_text())
+folders = {track['folder'] for track in tracks} | {'assets', 'import'}
+for track in tracks:
     folder = track['folder']
     required = ['index.html','drive.html','onboard.mp4','fastest-lap.mp4','lines.jpg',
                 'data/laps.csv','data/telemetry.csv','data/model.csv','data/calibration.json',
-                'data/finish-frames.jpg',track['id']+'.glb']
+                'data/finish-frames.jpg','track-'+track['code']+'.glb']
     mandatory.extend(folder+'/'+file for file in required)
 for name in mandatory:
     if not (SITE / name).is_file():
@@ -27,8 +29,8 @@ for name in mandatory:
 
 with ZipFile(OUT, 'w') as bundle:
     for file in sorted(SITE.rglob('*')):
-        # Branch demos are published on Pages only, outside the stable offline app.
-        if file.relative_to(SITE).parts[0] == 'preview':
+        # Leave compatibility redirects and branch previews on Pages.
+        if file.parent != SITE and file.relative_to(SITE).parts[0] not in folders:
             continue
         if file.is_symlink():
             raise ValueError(f'Unexpected symlink {file}')

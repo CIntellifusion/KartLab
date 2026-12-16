@@ -100,7 +100,7 @@ export function setupReport({ D, jump, inspect, pause }) {
     heading.innerHTML =
       (detail ? '数据说明' : '复盘报告') +
       '<small>' +
-      __TRACK__.title +
+      __TRACK__.name +
       '　' +
       __TRACK__.date.replaceAll('-', '.') +
       '</small>'

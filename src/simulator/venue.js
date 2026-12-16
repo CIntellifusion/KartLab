@@ -1,7 +1,7 @@
 import brand from '../brand.json' with { type: 'json' }
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import raw from '../../docs/analyst/baolong.glb'
+import raw from '../../docs/analyst/track-01.glb'
 import { N, at, sample, walls, clamp, isBaolong, isShanghai, length, lookup, refTime } from './track.js'
 import { texture, grain, rand, outdoors } from './landscape.js'
 import { buildCircuit } from './circuit.js'
@@ -114,27 +114,17 @@ function signs(scene) {
     c.fill()
     c.fillStyle = '#26272a'
     c.textAlign = 'center'
-    c.font = '900 86px "PingFang SC",sans-serif'
-    c.fillText('深圳宝龙竞速国际赛车会', 580, 96)
-    c.font = 'bold 29px Arial'
-    c.fillText(
-      'S H E N Z H E N    B A O L O N G    I N T E R N A T I O N A L    C I R C U I T',
-      580,
-      138
-    )
+    c.font = 'italic 900 112px Arial, sans-serif'
+    c.fillText('CIRCUIT 01', 398, 119, 660)
+    c.fillRect(768, 30, 6, 100)
+    c.font = 'bold 54px Arial, sans-serif'
+    c.fillText('START', 951, 70)
+    c.fillText('FINISH', 951, 127)
     c.font = 'italic 900 78px Arial'
     c.fillText(brand.name, 1613, 107, 478)
     for (let i = 0; i < 4; i++)
       for (let j = 0; j < 4; j++)
         if ((i + j) % 2 === 0) c.fillRect(1893 + i * 28 - j * 6, 23 + j * 28, 29, 29)
-    for (let i = 0; i < 3; i++) {
-      c.save()
-      c.translate(1270 + i * 29, 80)
-      c.transform(1, 0, -0.42, 1, 0, 0)
-      c.fillStyle = ['#00a2af', '#23252a', '#e82246'][i]
-      c.fillRect(0, -37, 20, 74)
-      c.restore()
-    }
   })
   function sign(map, w, h, x, y, z, rotation) {
     const mesh = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }))
@@ -148,9 +138,9 @@ function signs(scene) {
     c.fillStyle = '#008d96'
     c.fillRect(0, 0, w, h)
     c.fillStyle = '#f5f7f3'
-    c.font = '900 107px "PingFang SC", sans-serif'
+    c.font = 'italic 900 112px Arial, sans-serif'
     c.textAlign = 'center'
-    c.fillText('宝 龙 竞 速 卡 丁 车 公 园', w * 0.52, 116)
+    c.fillText('CIRCUIT 01    /    TIME TRIAL', w * 0.56, 120, 1430)
     for (let i = 0; i < 5; i++)
       for (let j = 0; j < 4; j++)
         if ((i + j) % 2 === 0) c.fillRect(220 + i * 27 - j * 6, 26 + j * 27, 27.5, 27.5)
@@ -165,9 +155,8 @@ function signs(scene) {
     c.fillText(brand.name, 262, 89, 454)
     c.fillStyle = '#ffd32e'
     c.font = 'italic 900 84px Arial'
-    c.fillText('RACING', 775, 94, 362)
-    c.transform(1, 0, -0.35, 1, 0, 0)
-    for (let j = 0; j < 3; j++) c.fillRect(535 + j * 21, 26, 14, 71)
+    c.fillText('PIT LANE', 775, 94, 362)
+    c.fillRect(540, 26, 6, 76)
   })
   for (let i = 0; i < 4; i++) sign(side, 7.4, 0.85, -31.65 + 7.45 * i, 3.1, -10.94, 0)
   const lamp = new T.MeshBasicMaterial({ color: 0x6dff8d })

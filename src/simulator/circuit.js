@@ -494,7 +494,7 @@ function lights(scene, box) {
     c.fillStyle = isShanghai ? '#a6ecfc' : '#e5e8e7'
     c.font = 'italic 900 95px Arial'
     c.textAlign = 'center'
-    c.fillText(isShanghai ? 'SHANGHAI' : 'XINGANG', 381, 99)
+    c.fillText(isShanghai ? 'CIRCUIT 02' : 'CIRCUIT 03', 381, 99, 660)
     c.fillStyle = isShanghai ? '#75edb1' : '#54c7ff'
     for (let i = 0; i < 4; i++)
       for (let j = 0; j < 3; j++)

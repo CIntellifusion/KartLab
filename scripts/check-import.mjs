@@ -11,7 +11,7 @@ if (!base.pathname.endsWith('.html')) {
   if (!base.pathname.endsWith('/')) base.pathname += '/'
   if (base.protocol === 'file:') base.pathname += 'index.html'
 }
-const recording = fileURLToPath(new URL('../docs/shanghai/onboard.mp4', import.meta.url))
+const recording = fileURLToPath(new URL('../docs/track-02/onboard.mp4', import.meta.url))
 
 function checkGlb(data) {
   assert.equal(data.toString('ascii', 0, 4), 'glTF')

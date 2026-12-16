@@ -4,26 +4,26 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%230b1018%22/%3E%3Cpath%20d%3D%22M4%2036%2020%2012h6L10%2036Z%22%20fill%3D%22%23f2f6f8%22/%3E%3Cpath%20d%3D%22M14%2036%2030%2012h7L21%2036ZM35%2019%2045%2036h-8.5L31%2026Z%22%20fill%3D%22%2366f4d3%22/%3E%3C/svg%3E" />
-    <title>__PROJECT__ · 深圳宝龙竞速 | 模拟驾驶</title>
+    <title>__PROJECT__ · __CIRCUIT__ | 模拟驾驶</title>
     <style>
       __CSS__
     </style>
   </head>
   <body data-state="loading">
-    <canvas id="road" aria-label="深圳宝龙卡丁车赛道"></canvas>
+    <canvas id="road" aria-label="__CIRCUIT__ · 模拟驾驶"></canvas>
     <div id="loading">
       <span class="brand">__WORDMARK__</span>
-      <div id="loadingText">正在载入宝龙赛道…</div>
+      <div id="loadingText">正在载入__CIRCUIT__…</div>
     </div>
     <div id="home">
       <div id="shade"></div>
       <header>
         <a class="brand" href="../index.html" target="_top" aria-label="__PROJECT__ 项目首页" title="返回项目首页">__WORDMARK__</a>
-        <span class="location"><i data-icon="pin"></i>深圳 · 宝龙竞速卡丁车公园</span>
+        <span class="location"><i data-icon="pin"></i>__CIRCUIT__ · 2026.12.13</span>
       </header>
       <main>
         <div class="eyebrow"><i data-icon="flag"></i>单人计时赛 <span>TIME TRIAL</span></div>
-        <h1>宝龙<em>竞速</em></h1>
+        <h1>赛道 <em>__NUMBER__</em></h1>
         <div id="specs">
           <div>
             赛道估长<strong>797 <small>m</small></strong>
@@ -115,6 +115,7 @@
       </section>
       <section id="instructions">
         <h2>驾驶指南</h2>
+        <p>独立模拟项目，非场地方出品。场景与车辆参数仅供模拟体验。</p>
         <div class="smalltitle">TIME TRIAL</div>
         <dl>
           <dt>油门 / 转向</dt>

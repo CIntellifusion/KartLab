@@ -1,4 +1,4 @@
-"""Repeatable desktop calibration for the Shenzhen simulator.
+"""Repeatable desktop calibration for the circuit 01 simulator.
 
 Run python3 src/simulator/calibrate.py from the project root. Uses NumPy
 and SciPy. Only the existing video-derived data and analyst landmarks are read.

@@ -125,7 +125,8 @@ for x,z in rng.uniform(lo-9,hi+9,(1400,2)):
 add('trees',trees)
 add('trunks',trunks)
 add('buildings',blocks)
-path = root/'docs'/code/(code+'.glb')
+meta = next(t for t in json.loads((root/'src/tracks/config.json').read_text()) if t['id']==code)
+path = root/'docs'/meta['folder']/('track-'+meta['code']+'.glb')
 scene.export(path)
 check = tm.load_scene(path)
 assert 'asphalt' in check.geometry

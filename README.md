@@ -1,8 +1,10 @@
 # Cart Real2Sim Lab
 
-[导入自己的视频](https://cintellifusion.github.io/KartLab/import/) · [在线复盘和驾驶](https://cintellifusion.github.io/KartLab/) · [下载离线版](https://github.com/CIntellifusion/KartLab/releases/download/v1.2.0/Cart-Real2Sim-Lab.zip) · [版本说明](https://github.com/CIntellifusion/KartLab/releases/tag/v1.2.0)
+[导入自己的视频](https://cintellifusion.github.io/KartLab/import/) · [在线复盘和驾驶](https://cintellifusion.github.io/KartLab/) · [下载离线版](https://github.com/CIntellifusion/KartLab/releases/download/v1.2.1/Cart-Real2Sim-Lab.zip) · [版本说明](https://github.com/CIntellifusion/KartLab/releases/tag/v1.2.1)
 
-用一段车载录像标记圈速、重建 3D 赛道草图。也可以直接打开宝龙、上海、新港的 22 个计时圈，对比走线，再开卡丁车挑战视频里的最快圈。
+用一段车载录像标记圈速、重建 3D 赛道草图。也可以直接打开三条赛道的 22 个计时圈，对比走线，再开卡丁车挑战视频里的最快圈。
+
+这是独立制作的模拟项目，非场地方出品。赛道用编号代称，场景和车辆参数仅供体验。实拍片段保留了现场画面和声音。
 
 **欢迎 PR！** 可以从修正文档、改进光流追踪、补充赛道数据或调校车辆开始。[如何贡献](#如何贡献) · [发起 Pull Request](https://github.com/CIntellifusion/KartLab/compare) · [分享赛道或请求帮助](https://github.com/CIntellifusion/KartLab/issues/new?template=track.md)
 
@@ -10,7 +12,7 @@
 
 打开 [视频导入页](https://cintellifusion.github.io/KartLab/import/)，无需安装软件或登录。**选择视频后，浏览器在本机读取和分析原片，视频不会上传到服务器或 GitHub。** 关闭或刷新页面前请先导出结果。
 
-没有录像也可以试用。在线点击 **试用上海示例**，等示例载入后点 **生成 3D 草图**。示例预先标好了过线时刻，路线由浏览器根据画面重新计算。
+没有录像也可以试用。在线点击 **试用赛道 02 示例**，等示例载入后点 **生成 3D 草图**。示例预先标好了过线时刻，路线由浏览器根据画面重新计算。
 
 1. **准备录像。** 固定前视镜头，让赛道和远处地标保持可见。保留原速、无剪辑的连续画面，至少两次经过同一条计时线。若想比两圈，需要拍到三次过线。
 2. **选择本地视频。** 点击同名按钮，或把文件拖进页面。推荐 MP4（H.264）。如果画面全黑，先检查片头，或用下方命令转码。
@@ -25,7 +27,7 @@
 | `track.json` | 过线时刻、参考圈、方向、单位、方法、闭合坐标 | 检查路线，分享给协作者继续校准 |
 | `track.glb` | 路面、路肩、起终点的 3D 示意模型 | 在支持 glTF 的 3D 工具中查看或编辑 |
 
-**用上海录像核对结果。** 解压离线包，打开 `Cart Real2Sim Lab/index.html`，点 **导入视频**，选择包内的 `shanghai/onboard.mp4`。该文件保留了原片时间轴，开头有黑帧。分别输入 `371.62`、`423.62`、`474.31` 秒，每次输入后点 **标记过线**。这两圈用时应为 **52.00 秒** 和 **50.69 秒**，相差 **1.31 秒**。选择第 2 圈，方向选顺时针，填上模型估长 638 米，尝试生成并导出草图。
+**用赛道 02 的录像核对结果。** 解压离线包，打开 `Cart Real2Sim Lab/index.html`，点 **导入视频**，选择包内的 `track-02/onboard.mp4`。该文件保留了原片时间轴，开头有黑帧。分别输入 `371.62`、`423.62`、`474.31` 秒，每次输入后点 **标记过线**。这两圈用时应为 **52.00 秒** 和 **50.69 秒**，相差 **1.31 秒**。选择第 2 圈，方向选顺时针，填上模型估长 638 米，尝试生成并导出草图。
 
 <details>
 <summary>打不开 MOV、HEVC 或大体积视频时如何转码</summary>
@@ -73,11 +75,11 @@ npm run preview
 
 | 练习 | 日期 | 完整圈 | 圈速参考 | 复盘 | 模拟驾驶 |
 | --- | --- | ---: | --- | --- | --- |
-| 宝龙 | 2026-12-13 | 7 | L4 · 1:00.38 | [复盘](https://cintellifusion.github.io/KartLab/analyst/) | [驾驶](https://cintellifusion.github.io/KartLab/analyst/drive.html) |
-| 上海（暂名） | 2026-09-28 | 8 | L8 · 0:50.69 | [复盘](https://cintellifusion.github.io/KartLab/shanghai/) | [驾驶](https://cintellifusion.github.io/KartLab/shanghai/drive.html) |
-| 新港 | 2026-08-08 | 7 | L1 · 0:50.67 | [复盘](https://cintellifusion.github.io/KartLab/xingang/) | [驾驶](https://cintellifusion.github.io/KartLab/xingang/drive.html) |
+| 赛道 01 | 2026-12-13 | 7 | L4 · 1:00.38 | [复盘](https://cintellifusion.github.io/KartLab/analyst/) | [驾驶](https://cintellifusion.github.io/KartLab/analyst/drive.html) |
+| 赛道 02 | 2026-09-28 | 8 | L8 · 0:50.69 | [复盘](https://cintellifusion.github.io/KartLab/track-02/) | [驾驶](https://cintellifusion.github.io/KartLab/track-02/drive.html) |
+| 赛道 03 | 2026-08-08 | 7 | L1 · 0:50.67 | [复盘](https://cintellifusion.github.io/KartLab/track-03/) | [驾驶](https://cintellifusion.github.io/KartLab/track-03/drive.html) |
 
-[![上海复盘与模拟驾驶](docs/assets/real2sim.jpg)](https://cintellifusion.github.io/KartLab/#shanghai)
+[![赛道 02 复盘与模拟驾驶](docs/assets/circuits.jpg)](https://cintellifusion.github.io/KartLab/#track-02)
 
 ## 体验
 
@@ -89,12 +91,12 @@ npm run preview
 
 ## 复算已收录的赛道
 
-上海基于相机运动数据和路面光流，新港基于场景光流、方向盘位置和音频谐波。估算的尺度、限制与异常时段见[三场复盘要点](docs/README.md)。两个新场地各自的 `src/tracks/<id>/trace.npz` 保存对齐后的过线时间、坐标、逐圈时间、估速与方向数据。脚本会以相同索引生成复盘、模拟器和 GLB。新港排除第 3 圈参与车辆调校，配置的 `excludedLaps` 使用从 0 开始的索引。
+赛道 02 基于相机运动数据和路面光流，赛道 03 基于场景光流、方向盘位置和音频谐波。估算的尺度、限制与异常时段见[三场复盘要点](docs/README.md)。赛道 02 和 03 各自的 `src/tracks/<id>/trace.npz` 保存对齐后的过线时间、坐标、逐圈时间、估速与方向数据。脚本会以相同索引生成复盘、模拟器和 GLB。赛道 03 的第 3 圈不参与车辆调校，配置的 `excludedLaps` 使用从 0 开始的索引。
 
-可以在安装 NumPy 2、SciPy 和 trimesh 的 Python 环境中执行以下步骤。常规前端构建直接使用已生成的 JSON 和 GLB。下列脚本从已对齐的 `trace.npz` 开始，只处理已收录的上海和新港数据。导入页导出的 `track.json` 还缺少多圈对齐与遥测，不能直接替代 `trace.npz` 或模拟器中的同名文件。
+可以在安装 NumPy 2、SciPy 和 trimesh 的 Python 环境中执行以下步骤。常规前端构建直接使用已生成的 JSON 和 GLB。下列脚本从已对齐的 `trace.npz` 开始，只处理已收录的赛道 02 和 03 数据。导入页导出的 `track.json` 还缺少多圈对齐与遥测，不能直接替代 `trace.npz` 或模拟器中的同名文件。
 
 ```sh
-for id in shanghai xingang; do
+for id in $(node -p "require('./src/tracks/config.json').slice(1).map(t => t.id).join(' ')"); do
   python3 scripts/derive-session.py "$id" "src/tracks/$id/trace.npz"
   python3 src/simulator/import-track.py "$id" "src/tracks/$id/d.json" "src/tracks/$id"
   python3 scripts/circuit-model.py "$id"
@@ -104,7 +106,7 @@ npm run build
 
 如需重新生成本地媒体，运行 `python3 scripts/session-media.py <id> <原始视频路径>`，再运行 `node scripts/session-previews.mjs <id> <原始视频路径>`。需要 FFmpeg 与本机 Chrome。网页与三赛道离线包包含计时圈的压缩视频、过线参考图和走线对比图。录像保留原片时间轴，播放器会直接跳到计时圈。
 
-## 宝龙数据与精度
+## 赛道 01 数据与精度
 
 2026 年 12 月 13 日的车载画面和相机运动数据用于重建赛道轮廓和估算遥测。模型中线约 797 米，复盘划分了 13 组弯道。视频中最快一圈约 60.38 秒。公开预览仅保留 7 个完整计时圈的画面，前 69 秒以静音黑帧保持原片时间轴，播放器会直接跳转到比赛画面。
 
@@ -136,7 +138,7 @@ npm run preview
 | `src/analyst/` | 复盘界面、3D 地图、双圈同步、时间轴及报告 |
 | `src/simulator/` | 车辆模型、120 Hz 物理、音效、操控及测试 |
 | `docs/index.html` 和 `docs/assets/` | 项目首页和缩略图 |
-| `docs/analyst/`、`docs/shanghai/`、`docs/xingang/` | 每场的双应用、视频、GLB 和数据 |
+| `docs/analyst/`、`docs/track-02/`、`docs/track-03/` | 每场的双应用、视频、GLB 和数据 |
 | `scripts/` | 网页构建、浏览器检查、预览图生成、离线打包 |
 
 若需重算车辆参数，在装有 NumPy 和 SciPy 的 Python 环境运行 `python3 src/simulator/calibrate.py`，再运行 `npm run build`。复算模型所需数据和脚本在复算包内，详见包内说明。视频准备脚本 `scripts/prepare-media.sh` 仅用于持有原始剪辑的维护者，普通构建可直接使用随库视频。

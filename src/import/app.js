@@ -32,9 +32,9 @@ demo.onclick = async () => {
   request = new AbortController()
   const pending = request
   demo.disabled = true
-  message.textContent = '正在加载上海最快圈示例…'
+  message.textContent = '正在加载赛道 02 的最快圈示例…'
   try {
-    const response = await fetch('../shanghai/fastest-lap.mp4', { signal: pending.signal })
+    const response = await fetch('../track-02/fastest-lap.mp4', { signal: pending.signal })
     if (!response.ok) throw new Error()
     const clip = await response.blob()
     if (request === pending) openClip(clip, true)
@@ -84,7 +84,7 @@ function openClip(blob, example = false) {
     if (example) {
       marks = [0, Math.min(50.69, film.duration)]
       $('meters').value = '638'
-      message.textContent = '上海示例已标出首尾两次过线。点击「生成 3D 草图」查看路线。'
+      message.textContent = '赛道 02 示例已标出首尾两次过线。点击「生成 3D 草图」查看路线。'
       renderLaps()
     }
   }

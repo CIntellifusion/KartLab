@@ -55,7 +55,7 @@ function lapReport(D) {
 
 const explanation = `
   <h3>圈时来自画面，车速、方向和位置来自估算</h3>
-  <p>原片全长约 9 分 46 秒。DJI Osmo Action 6 以 29.97 帧/秒拍摄。播放器只保留 7 个完整圈的画面，时间沿用原片，预览为 10 帧/秒，最快圈视频保留原帧率。</p>
+  <p>原片全长约 9 分 46 秒，拍摄帧率为 29.97 帧/秒。播放器只保留 7 个完整圈的画面，时间沿用原片，预览为 10 帧/秒，最快圈视频保留原帧率。</p>
   <div class="kl-block kl-list">
     <p><b>圈次与分段</b>　按起终点方格线连续 8 次通过的画面得到 7 个完整圈，出场和回维修区的片段不计入。过线时刻受镜头盲区影响，未与官方计时核对。S/F 指起终点，T1–T13 是本次复盘的弯组编号。S1–S5 按第 4 圈约 12、25、38、48 秒处分界。</p>
     <p><b>双圈对照</b>　两圈按行驶方向变化近似对齐，对照画面会调整播放速度。累计差为所选圈用时减去对照圈用时，负值表示所选圈更快。若画面略有错位，请以路肩和地标为准。</p>
@@ -79,7 +79,7 @@ const files = `
     <h3>视频、模型与数据</h3>
     <div class="kl-actions">
       <a href="fastest-lap.mp4" target="_blank" rel="noopener">最快圈视频 ↗</a>
-      <a href="baolong.glb" download>3D 模型 GLB</a>
+      <a href="track-${__TRACK__.code}.glb" download="track-${__TRACK__.code}.glb">3D 模型 GLB</a>
       <a href="data/laps.csv" download>圈时 CSV</a>
       <a href="data/telemetry.csv" download>逐点遥测 CSV</a>
       <a href="data/model.csv" download>模型坐标 CSV</a>

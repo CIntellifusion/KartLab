@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#090d13" />
     <title>Cart Real2Sim Lab · 赛道库 | 赛道复盘与模拟驾驶</title>
-    <meta name="description" content="用车载视频复盘宝龙、上海和新港，在重建的 3D 赛道上挑战最快圈。" />
+    <meta name="description" content="用车载视频复盘三条赛道的 22 个计时圈，在重建的 3D 赛道上挑战最快圈。" />
     <meta property="og:title" content="Cart Real2Sim Lab · 赛道库" />
     <meta property="og:description" content="从车载视频到 3D 赛道。对比走线，挑战最快圈。" />
-    <meta property="og:image" content="https://cintellifusion.github.io/KartLab/assets/real2sim.jpg" />
+    <meta property="og:image" content="https://cintellifusion.github.io/KartLab/assets/circuits.jpg" />
     <link rel="icon" href="assets/mark.svg" />
     <link rel="stylesheet" href="assets/project.css" />
   </head>
@@ -31,7 +31,7 @@
           <a
             class="download"
             aria-label="下载离线版"
-            href="https://github.com/CIntellifusion/KartLab/releases/download/v1.2.0/Cart-Real2Sim-Lab.zip"
+            href="https://github.com/CIntellifusion/KartLab/releases/download/v1.2.1/Cart-Real2Sim-Lab.zip"
             ><svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
             ><span>下载离线版</span></a
@@ -42,9 +42,8 @@
     <main>
       <section class="circuit" aria-live="polite" aria-label="赛道信息">
         <div>
-          <div class="kicker"><i></i>SHENZHEN &nbsp;/&nbsp; BAOLONG CIRCUIT</div>
-          <h1>深圳宝龙竞速</h1>
-          <small id="provisional" hidden>场名待确认</small>
+          <div class="kicker"><i></i>TIME TRIAL &nbsp;/&nbsp; SESSION 01</div>
+          <h1>赛道 01</h1>
         </div>
         <dl>
           <div>
@@ -68,7 +67,7 @@
       <section class="tools" aria-label="选择应用">
         <a class="app analyst" href="analyst/index.html">
           <div class="visual">
-            <img src="assets/analyst.jpg" alt="宝龙赛道 3D 走线与弯道标记" width="1362" height="764" />
+            <img src="assets/track-01-analyst.jpg" alt="赛道 01 的 3D 走线与弯道标记" width="1362" height="764" />
           </div>
           <div class="caption">
             <div class="mode">
@@ -84,7 +83,7 @@
         </a>
         <a class="app simulator" href="analyst/drive.html">
           <div class="visual">
-            <img src="assets/simulator.jpg" alt="模拟器中的红色 04 号卡丁车" width="1322" height="874" />
+            <img src="assets/track-01-simulator.jpg" alt="模拟器中的红色 04 号卡丁车" width="1322" height="874" />
           </div>
           <div class="caption">
             <div class="mode">
@@ -103,48 +102,48 @@
         </a>
       </section>
       <footer>
-        <span>2026.12.13 &nbsp; / &nbsp; DJI Osmo Action 6</span
+        <span>独立模拟项目 · 非场地方出品</span
         ><a href="analyst/fastest-lap.mp4"
           ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4 19 12 6 20z" /></svg>观看最快圈</a
         >
       </footer>
     </main>
     <script>
-      const catalog = [{"id":"baolong","name":"宝龙","title":"深圳宝龙竞速","label":"SHENZHEN / BAOLONG CIRCUIT","date":"2026-12-13","folder":"analyst","method":"imu-optical","width":8.5,"length":797,"clock":"1:00.38","count":13,"laps":7,"best":4},{"id":"shanghai","name":"上海","title":"上海","temporaryName":true,"label":"SHANGHAI / SEPTEMBER SESSION","date":"2026-09-28","folder":"shanghai","method":"imu","width":8,"timing":"以横跨赛道的黑白方格线为参照。最后约 0.2 秒被车头遮挡，按方格在画面里的宽度变化推算过线时刻。","evidence":"使用 15,972 组相机姿态与加速度样本，少量引入路面光流，按多圈方向变化对齐并约束相邻路段间距。方向变化包含驾驶者身体和头部的运动，车速没有独立轮速或 GPS 校验。","event":{"lap":6,"start":354,"end":362,"title":"第 6 圈 · 前车密集","note":"前方和侧面有多辆车，车头与镜头朝向变化很大。这一段的估速与位置对齐误差较大，比较圈速时要考虑前车。"},"length":638,"clock":"0:50.69","count":13,"laps":8,"best":8},{"id":"xingang","name":"新港","title":"新港","label":"XINGANG / AUGUST SESSION","date":"2026-08-08","folder":"xingang","method":"optical","width":7,"timing":"以悬挂计时板附近的横线作为同一位置的计圈参照。","evidence":"原片没有相机惯性轨。用多圈光流和固定地标还原弯向，追踪发动机声音中反复变化的谐波估计相对速度。以 47 Hz 约对应 56.4 km/h 作为建模假设，无法独立验证绝对速度和赛道长度。","event":{"lap":3,"start":150.6,"end":164.5,"title":"第 3 圈 · 打转后恢复行驶","note":"约 02:31 开始连续修正，车头一度朝向外侧蓝白胎墙。保留实际圈时，这一段位置按前后画面插值。第 3 圈不参与赛道重建或车辆调校。","hideSpeed":true},"excludedLaps":[2],"length":624,"clock":"0:50.67","count":6,"laps":7,"best":1}]
+      const catalog = [{"id":"baolong","name":"赛道 01","title":"赛道 01","label":"TIME TRIAL / SESSION 01","date":"2026-12-13","folder":"analyst","method":"imu-optical","width":8.5,"code":"01","length":797,"clock":"1:00.38","count":13,"laps":7,"best":4},{"id":"shanghai","name":"赛道 02","title":"赛道 02","label":"TIME TRIAL / SESSION 02","date":"2026-09-28","folder":"track-02","method":"imu","width":8,"timing":"以横跨赛道的黑白方格线为参照。最后约 0.2 秒被车头遮挡，按方格在画面里的宽度变化推算过线时刻。","evidence":"使用 15,972 组相机姿态与加速度样本，少量引入路面光流，按多圈方向变化对齐并约束相邻路段间距。方向变化包含驾驶者身体和头部的运动，车速没有独立轮速或 GPS 校验。","event":{"lap":6,"start":354,"end":362,"title":"第 6 圈 · 前车密集","note":"前方和侧面有多辆车，车头与镜头朝向变化很大。这一段的估速与位置对齐误差较大，比较圈速时要考虑前车。"},"code":"02","length":638,"clock":"0:50.69","count":13,"laps":8,"best":8},{"id":"xingang","name":"赛道 03","title":"赛道 03","label":"TIME TRIAL / SESSION 03","date":"2026-08-08","folder":"track-03","method":"optical","width":7,"timing":"以悬挂计时板附近的横线作为同一位置的计圈参照。","evidence":"原片没有相机惯性轨。用多圈光流和固定地标还原弯向，追踪发动机声音中反复变化的谐波估计相对速度。以 47 Hz 约对应 56.4 km/h 作为建模假设，无法独立验证绝对速度和赛道长度。","event":{"lap":3,"start":150.6,"end":164.5,"title":"第 3 圈 · 打转后恢复行驶","note":"约 02:31 开始连续修正，车头一度朝向外侧蓝白胎墙。保留实际圈时，这一段位置按前后画面插值。第 3 圈不参与赛道重建或车辆调校。","hideSpeed":true},"excludedLaps":[2],"code":"03","length":624,"clock":"0:50.67","count":6,"laps":7,"best":1}]
       // Keep navigation shareable and restore the active circuit after returning from a lap.
 const $ = (selector) => document.querySelector(selector)
 const buttons = catalog.map((c) => {
   const link = document.createElement('a')
-  link.href = '#' + c.id
+  link.href = '#track-' + c.code
   link.dataset.track = c.id
   link.innerHTML =
-    '<img aria-hidden="true" alt="" src="assets/' + c.id + '.svg"><span>' + c.name + '</span>'
+    '<img aria-hidden="true" alt="" src="assets/track-' + c.code + '.svg"><span>' + c.name + '</span>'
   link.title = c.title + ' · ' + c.date
   $('#circuits').append(link)
   return link
 })
 function selectCircuit() {
-  const selected = catalog.find((c) => c.id === location.hash.slice(1)) || catalog[0]
-  const { id, name, title, label, laps, length, count, clock, folder, best, date } = selected
+  const hash = location.hash.slice(1)
+  const selected = catalog.find((c) => hash === 'track-' + c.code || hash === c.id) || catalog[0]
+  if (selected.id === hash) history.replaceState(null, '', '#track-' + selected.code)
+  const { id, name, title, label, laps, length, count, clock, folder, best, code } = selected
   for (const link of buttons)
     link.setAttribute('aria-current', link.dataset.track === id ? 'page' : 'false')
   document.title = 'Cart Real2Sim Lab · ' + title + ' | 赛道复盘与模拟驾驶'
   $('.kicker').lastChild.textContent = label
   $('h1').textContent = title
-  $('#provisional').hidden = !selected.temporaryName
   document
     .querySelectorAll('dd')
     .forEach((el, i) => (el.innerHTML = [laps, length + ' <small>m</small>', count, clock][i]))
   $('.analyst').href = folder + '/index.html'
   $('.simulator').href = folder + '/drive.html'
-  $('.analyst img').alt = name + '赛道的重建路线和弯道标记'
+  $('.analyst img').alt = name + ' 的重建路线和弯道标记'
   $('.simulator img').alt = '卡丁车模拟器 · ' + name
-  const prefix = id === 'baolong' ? '' : id + '-'
+  const prefix = 'track-' + code + '-'
   $('.analyst img').src = 'assets/' + prefix + 'analyst.jpg'
   $('.simulator img').src = 'assets/' + prefix + 'simulator.jpg'
   $('.analyst p').textContent = '对照 ' + laps + ' 圈车载画面，看每个弯的走线和速度变化。'
-  $('.simulator p').textContent = '在' + name + '的重建赛道上，挑战第 ' + best + ' 圈的最快成绩。'
-  $('footer span').textContent = date.replaceAll('-', '.') + '　/　DJI Osmo Action 6'
+  $('.simulator p').textContent = '在 ' + name + ' 上挑战第 ' + best + ' 圈的最快成绩。'
   $('footer a').href = folder + '/fastest-lap.mp4'
 }
 window.addEventListener('hashchange', selectCircuit)

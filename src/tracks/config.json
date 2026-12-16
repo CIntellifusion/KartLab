@@ -1,22 +1,22 @@
 [
   {
     "id": "baolong",
-    "name": "宝龙",
-    "title": "深圳宝龙竞速",
-    "label": "SHENZHEN / BAOLONG CIRCUIT",
+    "name": "赛道 01",
+    "title": "赛道 01",
+    "label": "TIME TRIAL / SESSION 01",
     "date": "2026-12-13",
     "folder": "analyst",
     "method": "imu-optical",
-    "width": 8.5
+    "width": 8.5,
+    "code": "01"
   },
   {
     "id": "shanghai",
-    "name": "上海",
-    "title": "上海",
-    "temporaryName": true,
-    "label": "SHANGHAI / SEPTEMBER SESSION",
+    "name": "赛道 02",
+    "title": "赛道 02",
+    "label": "TIME TRIAL / SESSION 02",
     "date": "2026-09-28",
-    "folder": "shanghai",
+    "folder": "track-02",
     "method": "imu",
     "width": 8,
     "timing": "以横跨赛道的黑白方格线为参照。最后约 0.2 秒被车头遮挡，按方格在画面里的宽度变化推算过线时刻。",
@@ -27,15 +27,16 @@
       "end": 362,
       "title": "第 6 圈 · 前车密集",
       "note": "前方和侧面有多辆车，车头与镜头朝向变化很大。这一段的估速与位置对齐误差较大，比较圈速时要考虑前车。"
-    }
+    },
+    "code": "02"
   },
   {
     "id": "xingang",
-    "name": "新港",
-    "title": "新港",
-    "label": "XINGANG / AUGUST SESSION",
+    "name": "赛道 03",
+    "title": "赛道 03",
+    "label": "TIME TRIAL / SESSION 03",
     "date": "2026-08-08",
-    "folder": "xingang",
+    "folder": "track-03",
     "method": "optical",
     "width": 7,
     "timing": "以悬挂计时板附近的横线作为同一位置的计圈参照。",
@@ -50,6 +51,7 @@
     },
     "excludedLaps": [
       2
-    ]
+    ],
+    "code": "03"
   }
 ]

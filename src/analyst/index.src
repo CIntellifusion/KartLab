@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#090c12" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20viewBox%3D%220%200%2048%2048%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%230b1018%22/%3E%3Cpath%20d%3D%22M4%2036%2020%2012h6L10%2036Z%22%20fill%3D%22%23f2f6f8%22/%3E%3Cpath%20d%3D%22M14%2036%2030%2012h7L21%2036ZM35%2019%2045%2036h-8.5L31%2026Z%22%20fill%3D%22%2366f4d3%22/%3E%3C/svg%3E" />
-    <title>__PROJECT__ · 深圳宝龙竞速 | 卡丁车复盘</title>
+    <title>__PROJECT__ · __CIRCUIT__ | 卡丁车复盘</title>
     <style>
       __CSS__
     </style>
@@ -21,7 +21,7 @@
         </div>
         <div class="head-meta">
           <span class="hgroup"><i data-icon="calendar"></i>2026.12.13</span
-          ><span class="hgroup"><i data-icon="helmet"></i>深圳宝龙竞速</span>
+          ><span class="hgroup"><i data-icon="helmet"></i>__CIRCUIT__</span>
           <button id="info" aria-label="数据说明"><i data-icon="info"></i><span>数据说明</span></button>
           <button id="report" class="reportBtn"><i data-icon="file"></i>复盘报告</button>
           <a id="drive" href="drive.html"><i data-icon="wheel"></i>模拟驾驶</a>

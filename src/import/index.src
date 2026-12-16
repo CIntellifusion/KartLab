@@ -49,7 +49,7 @@
               <p>固定前视镜头，连续拍到两次过线。推荐 MP4（H.264）。</p>
               <div class="actions">
                 <button class="primary" id="pick">选择本地视频</button>
-                <button id="demo" hidden>试用上海示例 · 20 MB</button>
+                <button id="demo" hidden>试用赛道 02 示例 · 20 MB</button>
               </div>
             </div>
             <input type="file" id="file" accept="video/*,.mov,.mp4" hidden />

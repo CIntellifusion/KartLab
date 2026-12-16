@@ -42,6 +42,15 @@ try {
   await page.goto(base.href, navigation)
   await page.locator('#circuits [aria-current=page]').waitFor()
   await readyImages()
+  // Existing bookmarks should select the same track and expose only its public code.
+  for (const c of catalog) {
+    await page.goto(new URL('#' + c.id, base).href, navigation)
+    await home(c.id)
+    await page.waitForURL((url) => url.hash === '#track-' + c.code)
+    assert.equal(await page.locator('h1').textContent(), c.name)
+    assert.equal(await page.locator('.analyst').getAttribute('href'), c.folder + '/index.html')
+    assert.equal(await page.locator('.simulator').getAttribute('href'), c.folder + '/drive.html')
+  }
   for (const c of catalog.slice(1)) {
     const D = read('src/tracks/' + c.id + '/d.json')
     const fastest = D.cross[D.best + 1] - D.cross[D.best]
@@ -135,13 +144,13 @@ try {
   }
   await page.click('.analyst')
   await page.waitForSelector('#chooseTrack', { state: 'attached' })
-  await page.selectOption('#chooseTrack', '../shanghai/index.html')
-  await page.waitForURL(new URL('shanghai/index.html', base).href, navigation)
+  await page.selectOption('#chooseTrack', '../track-02/index.html')
+  await page.waitForURL(new URL('track-02/index.html', base).href, navigation)
   await page.click('#drive')
   const iframe = page.frameLocator('#driveFrame')
   await iframe.locator('body[data-state="menu"] #start').waitFor()
-  await iframe.locator('#chooseTrack').selectOption('../xingang/drive.html')
-  await page.waitForURL(new URL('xingang/drive.html', base).href, navigation)
+  await iframe.locator('#chooseTrack').selectOption('../track-03/drive.html')
+  await page.waitForURL(new URL('track-03/drive.html', base).href, navigation)
   await page.waitForSelector('body[data-state=menu] #start')
   await page.selectOption('#chooseTrack', '../analyst/drive.html')
   await page.waitForURL(new URL('analyst/drive.html', base).href, navigation)
