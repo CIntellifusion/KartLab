@@ -20,7 +20,9 @@ try {
   await page.locator('#stage').screenshot({ path: 'docs/assets/analyst.jpg', quality: 93 })
   await page.setViewportSize({ width: 1440, height: 915 })
   await page.goto(new URL('../docs/analyst/drive.html', import.meta.url).href)
-  await page.waitForSelector('#start')
+  await page.waitForSelector('body[data-state=menu] #start')
+  await page.waitForTimeout(450)
+  await page.screenshot({ path: 'docs/analyst/drive-preview.jpg', quality: 93, scale: 'css' })
   await page.addStyleTag({
     content:
       '#home,#tools,body[data-state=menu] #home,body:not([data-state=loading]) #tools{display:none!important}',

@@ -1,11 +1,12 @@
 import { initStage } from './stage.js'
 import { dt, Session, defaults } from './physics.js'
-import { clamp, refTime, sectors, at, angle, mix } from './track.js'
+import { clamp, refTime, sectors, at, angle, mix, venue, isBaolong } from './track.js'
 import { makeSound } from './sound.js'
 import data from './calibration.json' with { type: 'json' }
 import { $, drawUI, telemetry, timeFmt, signed, icon } from './ui.js'
 drawUI()
-const prefix = 'kartlab-drive-v1-'
+// Keep legacy Baolong bests intact. Storage is otherwise shared across pages on one origin.
+const prefix = 'kartlab-drive-v1-' + (isBaolong ? '' : venue + '-')
 function read(key, fallback) {
   try {
     return JSON.parse(localStorage.getItem(prefix + key)) ?? fallback
@@ -49,7 +50,13 @@ for (let [key, label, lo, hi, step, suffix] of sliders) {
       Number(el.value).toFixed(step < 0.1 ? 2 : step < 1 ? 1 : 0) + suffix)
 }
 $('source').textContent =
-  '依据车载视频的 7 圈、' +
+  (data.excludedLaps?.length
+    ? '标定已排除第 ' +
+      data.excludedLaps.map((i) => i + 1).join('、') +
+      ' 圈的插值数据。依据其余 ' +
+      (data.lapTimeS.length - data.excludedLaps.length) +
+      ' 圈、'
+    : '依据车载视频的 ' + data.lapTimeS.length + ' 圈、') +
   data.all.count.toLocaleString('en-US') +
   ' 个采样点估算。峰值车速 ' +
   data.all.speedKmh.max +
@@ -62,8 +69,7 @@ function populate(values) {
     $(key).oninput()
   }
 }
-for (const key of ['ghost', 'line'])
-  if (typeof settings[key] === 'boolean') opt[key] = settings[key]
+for (const key of ['ghost', 'line']) if (typeof settings[key] === 'boolean') opt[key] = settings[key]
 const sound = makeSound()
 let enabled = read('audio', true),
   view = read('camera', 0),
@@ -114,9 +120,7 @@ function toggle(key) {
   dirty = true
   if (driving()) flash((key === 'ghost' ? '影子车' : '辅助走线') + (opt[key] ? '已开启' : '已关闭'))
 }
-document
-  .querySelectorAll('[data-toggle]')
-  .forEach((b) => (b.onclick = () => toggle(b.dataset.toggle)))
+document.querySelectorAll('[data-toggle]').forEach((b) => (b.onclick = () => toggle(b.dataset.toggle)))
 syncOpts()
 function dialog(id) {
   for (const section of panel.children) section.classList.toggle('open', section.id === id)
@@ -151,8 +155,7 @@ panel.oncancel = (e) => {
 panel.onclick = (e) => {
   if (e.target === panel) {
     const r = panel.getBoundingClientRect()
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
-      close()
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close()
   }
 }
 $('setup').onclick = () => {
@@ -216,18 +219,13 @@ function pause() {
   $('results').innerHTML = session.record
     .map((r, i) => {
       let deltas = ''
-      for (let j = 0; j < 5; j++) {
+      for (let j = 0; j < sectors.length - 1; j++) {
         const split = r.splits[j] - (r.splits[j - 1] || 0)
-        const reference = (j === 4 ? refTime : at(sectors[j + 1], 0)) - at(sectors[j], 0)
+        const reference =
+          (j === sectors.length - 2 ? refTime : at(sectors[j + 1], 0)) - at(sectors[j], 0)
         const d = split - reference
         deltas +=
-          '<div>S' +
-          (j + 1) +
-          '<b class="' +
-          (d < 0 ? 'mint' : 'red') +
-          '">' +
-          signed(d) +
-          '</b></div>'
+          '<div>S' + (j + 1) + '<b class="' + (d < 0 ? 'mint' : 'red') + '">' + signed(d) + '</b></div>'
       }
       return (
         '<details><summary class="line"><span>第 ' +
@@ -242,7 +240,9 @@ function pause() {
         r.peak.toFixed(1) +
         ' km/h</span></summary><div class="comparison">' +
         deltas +
-        '</div><small>各段与视频第 4 圈的用时差（秒）　回正 ' +
+        '</div><small>各段与视频第 ' +
+        data.bestLap +
+        ' 圈的用时差（秒）　回正 ' +
         r.resets +
         ' 次</small></details>'
       )
@@ -309,6 +309,8 @@ const bind = {
 }
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || state === 'loading') return
+  // A focused course selector owns its navigation and activation keys.
+  if (e.target instanceof HTMLSelectElement) return
   const key = e.code
   if (panel.open) {
     if (key === 'KeyP' && state === 'pause' && !e.repeat) resume()
@@ -423,7 +425,7 @@ function event(name) {
         '　' +
         signed(session.time - at(sectors[session.sector], 0)) +
         ' s',
-      2.3,
+      2.3
     )
   if (name === 'lap') {
     const lap = session.record.at(-1),
@@ -439,7 +441,7 @@ function event(name) {
         '　' +
         signed(lap.time - refTime) +
         ' s',
-      4,
+      4
     )
     sound.beep(true)
   }

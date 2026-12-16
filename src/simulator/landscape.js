@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { ImprovedNoise } from 'three/addons/math/ImprovedNoise.js'
-import { mix, clamp } from './track.js'
+import { mix, clamp, isShanghai, isBaolong } from './track.js'
 let seed = 741
 export function rand() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -37,7 +37,7 @@ export function grain(grass = false) {
           v += mix(
             mix(A[f * n + s], A[f * n + e], u - s),
             mix(A[d * n + s], A[d * n + e], u - s),
-            vv - f,
+            vv - f
           )
         }
         const a0 = rand(),
@@ -73,18 +73,19 @@ export function grain(grass = false) {
   t.wrapS = t.wrapT = T.RepeatWrapping
   return t
 }
-function sky(scene) {
+export function sky(scene) {
   const d = new T.Vector3(-0.74, 0.28, -0.42).normalize()
   const sky = new T.Mesh(
     new T.SphereGeometry(440, 48, 32),
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { sun: { value: d } },
+      uniforms: { sun: { value: d }, lighting: { value: isBaolong ? 0 : isShanghai ? 2 : 1 } },
       vertexShader: `varying vec3 ray;
  void main(){ ray=position; gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); }`,
       fragmentShader: `varying vec3 ray;
  uniform vec3 sun;
+ uniform float lighting;
  float hash(vec2 p){vec3 p3=fract(p.xyx*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
  float noise(vec2 p){vec2 a=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
  return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+vec2(1,1)),f.x),f.y);}
@@ -99,17 +100,26 @@ function sky(scene) {
   float cloud=smoothstep(.49,.75,f)*smoothstep(.045,.22,y);
   c=mix(c,mix(vec3(.68,.77,.87),vec3(1.,.99,.95),smoothstep(.52,.69,f)),cloud);
   c+=vec3(1.,.72,.37)*(.49*pow(halo,8.)+.88*pow(halo,140.)+1.7*pow(halo,1300.));
+  if(lighting>.5){
+    vec3 horizon=lighting>1.5 ? vec3(.60,.47,.43) : vec3(.82,.89,.91);
+    vec3 zenith=lighting>1.5 ? vec3(.034,.06,.123) : vec3(.117,.395,.64);
+    vec3 cover=lighting>1.5 ? mix(vec3(.09,.136,.18),vec3(.36,.388,.47),f)
+                              : mix(vec3(.485,.615,.685),vec3(.878,.91,.939),smoothstep(.29,.68,f));
+    c=mix(horizon,zenith,alt);
+    c=mix(c,cover,smoothstep(.28,.57,f)*smoothstep(.01,.22,y));
+    c+=vec3(1.,.72,.55)*(.23*pow(halo,7.)+.24*pow(halo,90.));
+  }
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`,
-    }),
+    })
   )
   scene.add(sky)
   return sky
 }
 // Clustered crowns drawn on crossed alpha-tested planes, with a second
 // paler ring of trees and a ridgeline beyond the Y-up GLB.
-function treeTexture(style) {
+export function treeTexture(style) {
   const t = texture(512, 512, (c, w, h) => {
     c.lineCap = 'round'
     const stroke = (x, y, x2, y2, d) => {
@@ -145,11 +155,7 @@ function treeTexture(style) {
           r = Math.sqrt(rand()),
           dx = 51 * r * Math.cos(a) * size,
           dy = 47 * r * Math.sin(a) * size
-        const lit = clamp(
-          (12 - dy + dx * 0.26) * 0.37 + (199 - y) * 0.042 + rand() * 12 + 13,
-          11,
-          48,
-        )
+        const lit = clamp((12 - dy + dx * 0.26) * 0.37 + (199 - y) * 0.042 + rand() * 12 + 13, 11, 48)
         c.fillStyle = 'hsl(' + (hue - lit * 0.36) + ' ' + (27 + rand() * 21) + '% ' + lit + '%)'
         c.beginPath()
         c.ellipse(x + dx, y + dy, 2 + rand() * 8, 1 + rand() * 5, rand() * 4, 0, 6.29)
@@ -202,7 +208,7 @@ export function outdoors(scene) {
   const buildings = new T.InstancedMesh(
     new T.BoxGeometry(),
     new T.MeshLambertMaterial({ map: skyLine }),
-    45,
+    45
   )
   const o = new T.Object3D()
   for (let i = 0; i < 45; i++) {
@@ -226,7 +232,7 @@ export function outdoors(scene) {
         alphaTest: 0.43,
         alphaToCoverage: true,
       }),
-      count * 2,
+      count * 2
     )
     m.castShadow = true
     for (let i = 0; i < count; i++) {

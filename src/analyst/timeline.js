@@ -36,6 +36,13 @@ export function createTimeline(canvas, { D, seek, colors }) {
     c.fillText(s, x, y)
   }
 
+  const unknown = (lap, i) => D.id && D.state[lap][Math.round(i)] === 3
+  const valid = (rows) => rows.flatMap((r, k) => r.filter((_, j) => !unknown(k, j)))
+  const speeds = valid(D.v),
+    rates = valid(D.omega).map(Math.abs)
+  const low = Math.max(0, Math.min(...speeds) - 2)
+  const range = Math.max(...speeds) + 2 - low
+  const maxRate = Math.max(45, ...rates)
   let key = '',
     current,
     hoverX = null,
@@ -71,8 +78,8 @@ export function createTimeline(canvas, { D, seek, colors }) {
     const y0 = 9,
       y1 = y0 + height,
       y2 = y1 + height
-    const speedY = (v) => y1 - 3 - (height - 6) * clamp((v - 24) / 35, 0, 1)
-    const turnY = (rate) => y1 + height / 2 - (height - 5) * clamp(rate / 128, -0.5, 0.5)
+    const speedY = (v) => y1 - 3 - (height - 6) * clamp((v - low) / range, 0, 1)
+    const turnY = (rate) => y1 + height / 2 - (height - 5) * clamp(rate / (2 * maxRate), -0.5, 0.5)
     const centers = [(y0 + y1) / 2, (y1 + y2) / 2, barY + barH / 2]
     layout = {
       x0,
@@ -134,9 +141,22 @@ export function createTimeline(canvas, { D, seek, colors }) {
     bg.rect(x0 - 1, y0, span + 2, y2 - y0)
     bg.clip()
     function curve(values, y, ink, weight, shade) {
+      const source = values === D.v[ref] ? ref : k
       const path = new Path2D()
-      for (let i = 0; i <= n; i++) path.lineTo(timeX(t[i] - t[0]), y(values[i]))
-      if (shade) {
+      let drawing = false,
+        gap = false
+      for (let i = 0; i <= n; i++) {
+        if (unknown(source, i)) {
+          drawing = false
+          gap = true
+          continue
+        }
+        const x = timeX(t[i] - t[0])
+        if (drawing) path.lineTo(x, y(values[i]))
+        else path.moveTo(x, y(values[i]))
+        drawing = true
+      }
+      if (shade && !gap) {
         const area = new Path2D(path)
         area.lineTo(x1, shade.baseline)
         area.lineTo(x0, shade.baseline)
@@ -202,8 +222,8 @@ export function createTimeline(canvas, { D, seek, colors }) {
     const digit = fixed(narrow ? 11 : 12, 600)
     const signed = (value) => (Math.round(value) > 0 ? '+' : '') + Math.round(value)
     const rx = x0 - (narrow ? 8 : 14)
-    text(ctx, Math.round(speed), rx, centers[0], speedInk, digit, 'right')
-    text(ctx, signed(rate), rx, centers[1], turnInk, digit, 'right')
+    text(ctx, unknown(k, i) ? '—' : Math.round(speed), rx, centers[0], speedInk, digit, 'right')
+    text(ctx, unknown(k, i) ? '—' : signed(rate), rx, centers[1], turnInk, digit, 'right')
     text(
       ctx,
       stateName[state],
@@ -223,18 +243,19 @@ export function createTimeline(canvas, { D, seek, colors }) {
     ctx.lineTo(x, y0 + 0.5)
     ctx.closePath()
     ctx.fill()
-    for (const [y, ink] of [
-      [speedY(speed), speedInk],
-      [turnY(rate), turnInk],
-    ]) {
-      ctx.beginPath()
-      ctx.arc(x, y, 3.4, 0, Math.PI * 2)
-      ctx.lineWidth = 1.4
-      ctx.fillStyle = ink
-      ctx.strokeStyle = '#f5f7fb'
-      ctx.fill()
-      ctx.stroke()
-    }
+    if (!unknown(k, i))
+      for (const [y, ink] of [
+        [speedY(speed), speedInk],
+        [turnY(rate), turnInk],
+      ]) {
+        ctx.beginPath()
+        ctx.arc(x, y, 3.4, 0, Math.PI * 2)
+        ctx.lineWidth = 1.4
+        ctx.fillStyle = ink
+        ctx.strokeStyle = '#f5f7fb'
+        ctx.fill()
+        ctx.stroke()
+      }
     const elapsed = sample(D.t[k], i) - D.t[k][0]
     const aria = k + '/' + elapsed.toFixed(1)
     if (aria !== lastAria) {
@@ -242,21 +263,23 @@ export function createTimeline(canvas, { D, seek, colors }) {
       canvas.setAttribute('aria-valuemax', (D.t[k][n] - D.t[k][0]).toFixed(1))
       canvas.setAttribute(
         'aria-valuetext',
-        elapsed.toFixed(1) +
-          ' 秒，估算车速 ' +
-          Math.round(speed) +
-          ' 公里每小时，航向变化 ' +
-          signed(rate) +
-          ' 度每秒，' +
-          stateName[state]
+        unknown(k, i)
+          ? elapsed.toFixed(1) + ' 秒，速度与航向不确定'
+          : elapsed.toFixed(1) +
+              ' 秒，估算车速 ' +
+              Math.round(speed) +
+              ' 公里每小时，航向变化 ' +
+              signed(rate) +
+              ' 度每秒，' +
+              stateName[state]
       )
       lastAria = aria
     }
     if (hoverX === null || hoverX < x0 - 1 || hoverX > x1 + 1 || Math.abs(hoverX - x) < 4 || mini) return
     const p = atX(hoverX),
       ts = sample(D.t[k], p) - D.t[k][0]
-    const hv = Math.round(sample(D.v[k], p)),
-      hr = signed(sample(D.omega[k], p)),
+    const hv = unknown(k, p) ? '—' : Math.round(sample(D.v[k], p)),
+      hr = unknown(k, p) ? '—' : signed(sample(D.omega[k], p)),
       st = D.state[k][Math.round(p)]
     const bw = compare ? 154 : 123,
       bh = Math.min(78, h - 8)
@@ -283,7 +306,7 @@ export function createTimeline(canvas, { D, seek, colors }) {
     )
     text(
       ctx,
-      hv + (compare ? ' / ' + Math.round(sample(D.v[ref], p)) : '') + ' km/h',
+      hv + (compare ? ' / ' + (unknown(ref, p) ? '—' : Math.round(sample(D.v[ref], p))) : '') + ' km/h',
       bx + 10,
       by + bh * 0.5,
       speedInk,

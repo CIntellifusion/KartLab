@@ -2,7 +2,19 @@ import * as T from 'three'
 import { makeKart } from './kart.js'
 import { texture } from './landscape.js'
 import { buildVenue } from './venue.js'
-import { angle, lookup, sample, refTime, clamp, mix } from './track.js'
+import {
+  angle,
+  lookup,
+  sample,
+  refTime,
+  clamp,
+  mix,
+  bounds,
+  isBaolong,
+  isShanghai,
+  length,
+  at,
+} from './track.js'
 export async function initStage(canvas) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -15,7 +27,7 @@ export async function initStage(canvas) {
   renderer.shadowMap.autoUpdate = false
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(48, 1, 0.047, 640)
-  scene.fog = new T.FogExp2(0xd3e4e8, 0.0068)
+  scene.fog = new T.FogExp2(isShanghai ? 0x929ba8 : 0xd3e4e8, isBaolong ? 0.0068 : 0.0058)
   const { sky, guide, lamp } = await buildVenue(scene)
   const light = new T.DirectionalLight(0xffefd3, 2.45)
   light.position.set(-31, 119, -41)
@@ -30,12 +42,31 @@ export async function initStage(canvas) {
     near: 10,
     far: 320,
   })
+  if (!isBaolong) {
+    const radius = bounds.radius + 12
+    Object.assign(light.shadow.camera, {
+      left: -radius,
+      right: radius,
+      bottom: -radius,
+      top: radius,
+      far: radius * 4,
+    })
+    light.position.set(bounds.x - radius * 0.4, radius * 1.1, bounds.z - radius * 0.67)
+    light.target.position.set(bounds.x, 0, bounds.z)
+    light.color.setHex(isShanghai ? 0xffd0bd : 0xf8f8ff)
+    light.intensity = isShanghai ? 1.54 : 1.8
+  }
   light.shadow.camera.updateProjectionMatrix()
   light.shadow.normalBias = 0.026
   light.shadow.bias = -0.00016
   const fill = new T.HemisphereLight(0xe6f4ff, 0x8796a1, 1.84)
   const rim = new T.DirectionalLight(0xfff1e0, 0.59)
   rim.position.set(4, 2, 6)
+  if (isShanghai) {
+    fill.color.setHex(0xb8d4ff)
+    fill.intensity = 1.64
+    rim.color.setHex(0xb5dfff)
+  }
   scene.add(light, light.target, fill, rim)
   const kart = makeKart(),
     ghost = makeKart()
@@ -66,7 +97,7 @@ export async function initStage(canvas) {
   })
   const shadow = new T.Mesh(
     new T.PlaneGeometry(2.67, 1.87),
-    new T.MeshBasicMaterial({ transparent: true, map: shade, opacity: 0.88, depthWrite: false }),
+    new T.MeshBasicMaterial({ transparent: true, map: shade, opacity: 0.88, depthWrite: false })
   )
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = 0.035
@@ -128,40 +159,41 @@ export async function initStage(canvas) {
         ghostMat.opacity = clamp((d - 1.55) * 0.075, 0, 0.24)
         ghost.group.position.set(point.x, 0.035, point.z)
         ghost.group.rotation.y = -point.yaw
-        ghost.update(
-          angle(sample(u + 2, 0, true).yaw - point.yaw) * 0.45,
-          session.time * 13,
-          0,
-          false,
-        )
+        ghost.update(angle(sample(u + 2, 0, true).yaw - point.yaw) * 0.45, at(u, 1), 0, false)
       }
     }
     cam.clearViewOffset()
     if (menu) {
-      kart.group.position.set(24, 0.012, 1.95)
-      kart.group.rotation.set(0, -1.1, 0)
+      const show = isBaolong
+        ? { x: 24, z: 1.95, yaw: 0 }
+        : sample(lookup((isShanghai ? 1 : -1) * Math.min(19, length * 0.044), 1))
+      if (!isBaolong) {
+        const gate = sample(0)
+        show.yaw = Math.atan2(show.z - gate.z, show.x - gate.x) - 0.15
+      }
+      const cos = Math.cos(show.yaw),
+        sin = Math.sin(show.yaw)
+      kart.group.position.set(show.x, 0.012, show.z)
+      kart.group.rotation.set(0, -1.1 - show.yaw, 0)
       const isTall = ratio < 0.9
       cam.fov =
-        (2 *
-          Math.atan(isTall ? Math.max(0.56, 0.356 / ratio) : Math.max(0.34, 0.54 / ratio)) *
-          180) /
+        (2 * Math.atan(isTall ? Math.max(0.56, 0.356 / ratio) : Math.max(0.34, 0.54 / ratio)) * 180) /
         Math.PI
-      cam.position.set(27.52, 0.976, 2.99)
-      cam.lookAt(24, 0.61, 1.95)
+      cam.position.set(show.x + 3.52 * cos - 1.04 * sin, 0.976, show.z + 3.52 * sin + 1.04 * cos)
+      cam.lookAt(show.x, 0.61, show.z)
       cam.setViewOffset(
         width,
         height,
         -(isTall ? 0.014 : 0.192) * width,
         -(isTall ? 0.076 : 0.021) * height,
         width,
-        height,
+        height
       )
       yaw = null
     } else {
       const motion = clamp(Math.abs(k.v) / 12, 0, 1.3)
       const vibrations =
-        (Math.sin(k.distance * 7.48) * k.curb * 0.021 +
-          Math.sin(k.distance * 14) * k.grass * 0.013) *
+        (Math.sin(k.distance * 7.48) * k.curb * 0.021 + Math.sin(k.distance * 14) * k.grass * 0.013) *
         motion
       const y = 0.012 + vibrations + k.curb * 0.058 - k.grass * 0.076
       kart.group.position.set(k.x, y, k.z)
@@ -183,7 +215,7 @@ export async function initStage(canvas) {
       if (cockpit) {
         x = -0.282
         h = 0.886
-        pitch = 0.164 - k.ax * 0.004
+        pitch = (isBaolong ? 0.164 : isShanghai ? 0.225 : 0.26) - k.ax * 0.004
         side = 0.003 * lat
         cam.fov = 68 + motion * 2
       }
@@ -198,14 +230,14 @@ export async function initStage(canvas) {
       cam.position.set(
         k.x + co * x - si * side,
         h + vibrations * (cockpit ? 0.74 : 0.25),
-        k.z + si * x + co * side,
+        k.z + si * x + co * side
       )
       const aim =
         heading + (cockpit ? 0.05 : 0.116 * clamp(ratio, 0.32, 1) * clamp(motion, 0.35, 1)) * k.r
       cam.lookAt(
         cam.position.x + Math.cos(aim),
         cam.position.y - Math.tan(pitch),
-        cam.position.z + Math.sin(aim),
+        cam.position.z + Math.sin(aim)
       )
       roll = mix(roll, lat * (cockpit ? 0.0033 : 0.0017), 1 - Math.exp(-dt * 6))
       cam.rotateZ(roll)

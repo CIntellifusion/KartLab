@@ -1,5 +1,6 @@
 import calibration from './calibration.json' with { type: 'json' }
 import {
+  isBaolong,
   project,
   sample,
   lookup,
@@ -15,6 +16,7 @@ import {
   refTime,
 } from './track.js'
 const tune = calibration.suggested,
+  limitKmh = tune.netDriveKmhMps2.at(-1)[0],
   g = 9.80665
 export const dt = 1 / 120,
   defaults = {
@@ -37,7 +39,10 @@ export function driveAccel(kmh) {
   }
   return 0
 }
-export function createKart(u = lookup(length - 12.4, 1), side = -2.13) {
+export const grid = isBaolong
+  ? { distance: 12.4, side: -2.13 }
+  : { distance: Math.min(17.5, length * 0.035), side: 0 }
+export function createKart(u = lookup(length - grid.distance, 1), side = grid.side) {
   const pos = sample(u, side)
   return {
     ...pos,
@@ -77,8 +82,7 @@ export function integrate(k, cmd, opt = defaults) {
   k.input = move(
     k.input,
     steer,
-    ((steer * k.input < 0 || Math.abs(steer) < Math.abs(k.input) ? 5.65 : 3.95) * opt.steering) /
-      100,
+    ((steer * k.input < 0 || Math.abs(steer) < Math.abs(k.input) ? 5.65 : 3.95) * opt.steering) / 100
   )
   // Slow-speed maneuverability with reduced lock near top speed.
   const base = 1.05,
@@ -118,7 +122,7 @@ export function integrate(k, cmd, opt = defaults) {
   const kinR = clamp(
     (v * Math.tan(k.steer)) / base,
     (-mu * g) / Math.max(speed, 1),
-    (mu * g) / Math.max(speed, 1),
+    (mu * g) / Math.max(speed, 1)
   )
   const dr =
     (a * f - b * rear) / 0.28 - r * (0.38 + 0.95 * Math.min(1, Math.abs(vy) * 1.3) + k.grass * 2.5)
@@ -133,13 +137,13 @@ export function integrate(k, cmd, opt = defaults) {
     tune.cornerLossMps2PerGSquared * (k.ay / g) ** 2 + dyn * Math.max(0, Math.abs(vy) - 0.65) * 1.65
   let next = v + (ax - scrub * Math.sign(v)) * dt
   if ((v * next <= 0 || speed < 0.01) && !reverse && drive <= stop + coast) next = 0
-  k.v = clamp(next, -2.9, 57 / 3.6)
+  k.v = clamp(next, -2.9, limitKmh / 3.6)
   k.ax = mix(k.ax, (k.v - v) / dt, 0.14)
   k.load = clamp(Math.hypot(k.ay, traction) / (mu * g), 0, 1)
   k.slip = clamp(
     Math.max((k.load - 0.78) * 4.2, (Math.abs(alphaF) - 0.095) * 4, Math.abs(vy) - 0.4) * dyn,
     0,
-    1,
+    1
   )
   k.yaw = angle(k.yaw + k.r * dt)
   const cos = Math.cos(k.yaw),
@@ -152,7 +156,7 @@ export function resolve(k) {
   k.hit = 0
   const c = Math.cos(k.yaw),
     s = Math.sin(k.yaw)
-  // The bumper is approximated by two overlapping discs. Maximum travel per tick is 13 cm.
+  // The bumper is approximated by two overlapping discs. A 120 Hz step is short relative to the bumper radius.
   for (const w of walls) {
     if (Math.abs(k.x - w.x) > Math.abs(w.dx) + 1.6 || Math.abs(k.z - w.z) > Math.abs(w.dz) + 1.6)
       continue
@@ -223,7 +227,7 @@ export class Session {
       prev.s > length - 2 &&
       k.road.s < 2 &&
       ds > 0 &&
-      (!this.lap || (this.total > length - 3 && this.sector === 4))
+      (!this.lap || (this.total > length - 3 && this.sector === sectors.length - 2))
     ) {
       const residual = (dt * k.road.s) / ds
       if (this.lap)
@@ -242,7 +246,7 @@ export class Session {
       this.splits = []
       return this.lap === 1 ? 'start' : 'lap'
     }
-    if (this.lap && this.sector < 4 && this.total >= at(sectors[this.sector + 1], 1)) {
+    if (this.lap && this.sector < sectors.length - 2 && this.total >= at(sectors[this.sector + 1], 1)) {
       this.sector++
       this.splits.push(this.time)
       return 'split'
@@ -250,8 +254,6 @@ export class Session {
   }
   delta() {
     if (!this.lap) return null
-    return (
-      this.time - (this.k.road.time + Math.round((this.total - this.k.road.s) / length) * refTime)
-    )
+    return this.time - (this.k.road.time + Math.round((this.total - this.k.road.s) / length) * refTime)
   }
 }

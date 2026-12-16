@@ -1,8 +1,10 @@
+import brand from '../brand.json' with { type: 'json' }
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import raw from '../../docs/analyst/baolong.glb'
-import { N, at, sample, walls, clamp } from './track.js'
+import { N, at, sample, walls, clamp, isBaolong, isShanghai, length, lookup, refTime } from './track.js'
 import { texture, grain, rand, outdoors } from './landscape.js'
+import { buildCircuit } from './circuit.js'
 
 function strip(scene, points, y, options) {
   const geom = new T.BufferGeometry(),
@@ -31,7 +33,7 @@ function strip(scene, points, y, options) {
       transparent: true,
       depthWrite: false,
       ...options,
-    }),
+    })
   )
   m.material.forceSinglePass = true
   scene.add(m)
@@ -40,8 +42,24 @@ function strip(scene, points, y, options) {
 function tires(scene) {
   const list = []
   let j = 0
+  let remainder = 0.3,
+    lastX,
+    lastZ
   for (const w of walls) {
     if (w.style !== 'tire') continue
+    if (!isBaolong) {
+      // Carry spacing through joints. Rounding each short bend segment
+      // separately would leave visible holes or doubled tire stacks.
+      if (Math.hypot(w.x - lastX, w.z - lastZ) > 0.02) remainder = 0.3
+      for (; remainder < w.L; remainder += 0.62, j++) {
+        const t = remainder / w.L
+        list.push([w.x + t * w.dx, w.z + t * w.dz, Math.floor(j / 6) % 2 === 0])
+      }
+      remainder -= w.L
+      lastX = w.x + w.dx
+      lastZ = w.z + w.dz
+      continue
+    }
     const count = Math.max(1, Math.round(w.L / 0.63))
     for (let i = 0; i < count; i++, j++) {
       let t = (i + 0.5) / count
@@ -59,7 +77,7 @@ function tires(scene) {
   ]
   const geom = new T.LatheGeometry(
     prof.map(([x, y]) => new T.Vector2(x, y)),
-    10,
+    isBaolong ? 10 : 8
   )
   const rubber = new T.MeshLambertMaterial({ side: T.DoubleSide })
   for (let index = 0; index < list.length; index += 70) {
@@ -75,9 +93,9 @@ function tires(scene) {
         o.rotation.y = rand() * 0.4
         o.updateMatrix()
         m.setMatrixAt(i, o.matrix)
-        const c = new T.Color(white ? 0xf6f4e7 : 0x24272b).multiplyScalar(
-          0.64 + rand() * 0.19 + 0.1 * k,
-        )
+        const c = new T.Color(
+          white ? 0xf6f4e7 : isBaolong || isShanghai ? 0x24272b : 0x2d93c6
+        ).multiplyScalar(0.64 + rand() * 0.19 + 0.1 * k)
         m.setColorAt(i++, c)
       }
     scene.add(m)
@@ -102,10 +120,10 @@ function signs(scene) {
     c.fillText(
       'S H E N Z H E N    B A O L O N G    I N T E R N A T I O N A L    C I R C U I T',
       580,
-      138,
+      138
     )
-    c.font = 'italic 900 102px Arial'
-    c.fillText('KARTLAB', 1608, 118)
+    c.font = 'italic 900 78px Arial'
+    c.fillText(brand.name, 1613, 107, 478)
     for (let i = 0; i < 4; i++)
       for (let j = 0; j < 4; j++)
         if ((i + j) % 2 === 0) c.fillRect(1893 + i * 28 - j * 6, 23 + j * 28, 29, 29)
@@ -141,12 +159,13 @@ function signs(scene) {
   const side = texture(1024, 128, (c, w, h) => {
     c.fillStyle = '#151c24'
     c.fillRect(0, 0, w, h)
-    c.font = 'italic 900 89px Arial'
+    c.font = 'italic 900 70px Arial'
     c.textAlign = 'center'
     c.fillStyle = 'white'
-    c.fillText('KARTLAB', 274, 95)
+    c.fillText(brand.name, 262, 89, 454)
     c.fillStyle = '#ffd32e'
-    c.fillText('RACING', 748, 95)
+    c.font = 'italic 900 84px Arial'
+    c.fillText('RACING', 775, 94, 362)
     c.transform(1, 0, -0.35, 1, 0, 0)
     for (let j = 0; j < 3; j++) c.fillRect(535 + j * 21, 26, 14, 71)
   })
@@ -160,7 +179,7 @@ function signs(scene) {
   }
   return lamp
 }
-export async function buildVenue(scene) {
+async function baolong(scene) {
   const sky = outdoors(scene)
   const asphalt = grain(),
     lawn = grain(true)
@@ -177,7 +196,7 @@ export async function buildVenue(scene) {
     const name = m.name
     if (
       /earth_rim|stone_trim|stone_base|underside|grass|base_shade|trees|trunks|estimated_line|barriers/.test(
-        name,
+        name
       )
     ) {
       m.visible = false
@@ -237,6 +256,9 @@ export async function buildVenue(scene) {
     m.receiveShadow = true
   })
   scene.add(g.scene)
+  return { sky, lamp: signs(scene) }
+}
+function assistance(scene) {
   const black = new T.Color(0x141920)
   const worn = texture(256, 64, (c, w, h) => {
     const grad = c.createLinearGradient(0, 0, w, 0)
@@ -260,7 +282,7 @@ export async function buildVenue(scene) {
         black,
       ],
       0.006,
-      { map: worn, opacity: 0.24 },
+      { map: worn, opacity: 0.24 }
     )
   }
   const arrow = texture(256, 512, (c, w, h) => {
@@ -284,13 +306,25 @@ export async function buildVenue(scene) {
   const guide = strip(
     scene,
     (i) => {
-      const dv = at(i + 11, 8) - at(i, 8)
+      const ahead = isBaolong ? i + 11 : lookup(at(i, 0) + 1.1, 0)
+      const dv = at(ahead, 8) - at(i, 8)
       const a = new T.Color(dv < -5 ? 0xff4c34 : dv < -1.7 ? 0xffc728 : 0x54ffd9)
-      return [sample(i, -0.36, true), sample(i, 0.36, true), (i / N) * 211, a, a]
+      return [
+        sample(i, -0.36, true),
+        sample(i, 0.36, true),
+        (i / N) * (isBaolong ? 211 : Math.round(length / 3.8)),
+        a,
+        a,
+      ]
     },
     0.038,
-    { map: arrow, opacity: 0.78 },
+    { map: arrow, opacity: 0.78 }
   )
+  return guide
+}
+export async function buildVenue(scene) {
+  const site = isBaolong ? await baolong(scene) : buildCircuit(scene)
+  const guide = assistance(scene)
   tires(scene)
-  return { sky, guide, lamp: signs(scene) }
+  return { ...site, guide }
 }

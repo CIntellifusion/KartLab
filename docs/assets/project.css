@@ -419,3 +419,167 @@ footer a {
     transform: none;
   }
 }
+
+/* Circuit switcher. Each outline uses the corresponding reconstructed centreline. */
+.bar {
+  position: relative;
+}
+#circuits {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 3px;
+  padding: 4px;
+  border-radius: 13px;
+  background: #101720;
+  border: 1px solid #25303d;
+}
+#circuits a {
+  color: #b5bfcd;
+  padding: 8px clamp(13px, 1.28vw, 24px);
+  gap: 10px;
+  border-radius: 9px;
+  white-space: nowrap;
+}
+#circuits img {
+  width: 38px;
+  height: 23px;
+  opacity: 0.7;
+}
+#circuits a[aria-current='page'] {
+  color: var(--mint);
+  background: #173631;
+  box-shadow: inset 0 0 0 1px #32645b;
+}
+#circuits a:hover {
+  color: white;
+  background-color: #1b2834;
+}
+#circuits a[aria-current='page'] img {
+  opacity: 1;
+  filter: brightness(0) saturate(100%) invert(89%) sepia(31%) saturate(712%) hue-rotate(93deg);
+}
+.circuit h1 {
+  display: inline-block;
+}
+#provisional {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-left: 17px;
+  color: #c7d3df;
+  border: 1px solid #425269;
+  vertical-align: super;
+}
+@media (max-width: 1150px) {
+  .external {
+    gap: 13px;
+  }
+  .external a {
+    font-size: 12px;
+  }
+  #circuits a {
+    padding-inline: 12px;
+  }
+  .external .download {
+    padding: 9px;
+  }
+}
+@media (max-width: 990px) {
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 18px 0 12px;
+    row-gap: 15px;
+  }
+  #circuits {
+    order: 3;
+    width: 100%;
+    position: static;
+    transform: none;
+  }
+  #circuits a {
+    flex: 1;
+    justify-content: center;
+  }
+  .circuit {
+    margin-top: 24px;
+  }
+  dl div {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 750px) {
+  .bar {
+    padding-top: 13px;
+    row-gap: 12px;
+  }
+  #circuits a {
+    padding: 7px 2px;
+    font-size: 13px;
+  }
+  #circuits img {
+    width: 31px;
+    height: 20px;
+  }
+  .circuit {
+    margin-top: 19px;
+    gap: 16px;
+  }
+  .circuit dl div {
+    padding: 0;
+  }
+  .circuit dt {
+    font-size: 11px;
+  }
+  .circuit dd {
+    font-size: 20px;
+  }
+  .external .download {
+    padding: 7px;
+  }
+}
+@media (max-width: 380px) {
+  .external .download svg {
+    display: none;
+  }
+  .external a {
+    font-size: 11px;
+  }
+  #circuits a {
+    gap: 6px;
+  }
+}
+
+.logo {
+  --brand-accent: var(--mint);
+  font-size: clamp(20px, 1.68vw, 29px);
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  text-transform: none;
+}
+.logo .wordmark {
+  font-weight: 1000;
+}
+@media (max-width: 1149px) {
+  .logo {
+    font-size: 19px;
+    gap: 6px;
+  }
+}
+@media (max-width: 580px) {
+  .logo {
+    font-size: 16px;
+  }
+  .logo .wordmark {
+    line-height: 1.02;
+  }
+  .logo svg {
+    width: 1.78em;
+  }
+}
+@media (max-width: 370px) {
+  .logo {
+    font-size: 14px;
+  }
+}

@@ -1,18 +1,26 @@
-"""Create a portable offline copy of the public site without any local sources."""
+"""Create a portable offline copy of the configured sessions without the raw camera files."""
 
 import hashlib
+import json
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'docs'
-OUT = ROOT / 'dist' / 'KartLab-Shenzhen.zip'
+NAME = json.loads((ROOT / 'src/brand.json').read_text())['name']
+OUT = ROOT / 'dist' / (NAME.replace(' ', '-') + '.zip')
 OUT.parent.mkdir(exist_ok=True)
 mandatory = [
     'index.html', 'analyst/index.html', 'analyst/drive.html',
     'analyst/onboard.mp4', 'analyst/fastest-lap.mp4',
     'analyst/data/three-LICENSE.txt', 'analyst/data/sources.txt',
 ]
+for track in json.loads((ROOT/'src/tracks/config.json').read_text()):
+    folder = track['folder']
+    required = ['index.html','drive.html','onboard.mp4','fastest-lap.mp4','lines.jpg',
+                'data/laps.csv','data/telemetry.csv','data/model.csv','data/calibration.json',
+                'data/finish-frames.jpg',track['id']+'.glb']
+    mandatory.extend(folder+'/'+file for file in required)
 for name in mandatory:
     if not (SITE / name).is_file():
         raise FileNotFoundError(name)
@@ -24,7 +32,7 @@ with ZipFile(OUT, 'w') as bundle:
         if not file.is_file() or any(p.startswith('.') for p in file.relative_to(SITE).parts):
             continue
         binary = file.suffix in {'.mp4', '.jpg', '.png', '.zip'}
-        bundle.write(file, Path('KartLab') / file.relative_to(SITE),
+        bundle.write(file, Path(NAME) / file.relative_to(SITE),
                      compress_type=ZIP_STORED if binary else ZIP_DEFLATED)
 
 with ZipFile(OUT) as bundle:

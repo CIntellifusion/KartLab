@@ -4,6 +4,7 @@ export function setupDrive(pauseReplay) {
   const app = document.getElementById('app')
   const link = document.getElementById('drive')
   const title = document.title
+  const driveTitle = title.replace('卡丁车复盘', '模拟驾驶')
   let frame
   function sync() {
     const active = location.hash === '#drive'
@@ -12,7 +13,7 @@ export function setupDrive(pauseReplay) {
       if (!frame) {
         frame = document.createElement('iframe')
         frame.id = 'driveFrame'
-        frame.title = 'KartLab · 模拟驾驶'
+        frame.title = driveTitle
         frame.allowFullscreen = true
         frame.allow = 'gamepad *'
         frame.src = link.getAttribute('href') + '#kartlab'
@@ -24,7 +25,7 @@ export function setupDrive(pauseReplay) {
     }
     app.inert = active
     document.body.classList.toggle('driving', active)
-    document.title = active ? 'KART LAB · 深圳宝龙竞速 | 模拟驾驶' : title
+    document.title = active ? driveTitle : title
     if (!frame) return
     if (!active && document.fullscreenElement === frame) document.exitFullscreen().catch(() => {})
     frame.hidden = !active

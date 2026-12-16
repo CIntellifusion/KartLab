@@ -23,8 +23,10 @@ const at = (k, i) => get(D.t[k], i),
   dur = (k) => D.cross[k + 1] - D.cross[k]
 const colors = ['#55f0ca', '#f9be62', '#ff756b', '#88909f']
 const motions = ['加速', '平稳', '减速', '不确定']
-let lap = 3,
-  ref = 0,
+const best = D.best ?? 3
+const alternate = best === 0 ? 1 : 0
+let lap = best,
+  ref = alternate,
   idx = 16,
   playing = false,
   failed = false,
@@ -71,7 +73,8 @@ function syncOther(force = false) {
   }
   const delta = at(lap, idx) - D.cross[lap] - (goal - D.cross[ref])
   $('otherStamp').textContent = '对照 · 第 ' + pad(ref + 1) + ' 圈　原片 ' + time(goal)
-  $('otherSpeed').textContent = Math.round(get(D.v[ref], idx)) + ' km/h'
+  $('otherSpeed').textContent =
+    D.id && D.state[ref][Math.round(idx)] === 3 ? '估速不确定' : Math.round(get(D.v[ref], idx)) + ' km/h'
   $('delta').textContent =
     (delta > 0.005 ? '+' : '') + (Math.abs(delta) < 0.005 ? 0 : delta).toFixed(2) + ' s'
   $('delta').style.color = Math.abs(delta) < 0.05 ? '#fff' : delta < 0 ? colors[0] : colors[2]
@@ -97,11 +100,15 @@ function refresh() {
   const bend = bends[bendIndex]
   $('elapsed').textContent = time(at(lap, idx) - D.cross[lap])
   $('stamp').textContent = time(at(lap, idx))
-  $('km').textContent = Math.round(get(D.v[lap], idx))
+  const uncertain = D.id && s === 3
+  $('km').textContent = uncertain ? '—' : Math.round(get(D.v[lap], idx))
   $('motion').textContent = motions[s]
   $('motion').style.color = colors[s]
-  $('direction').textContent =
-    Math.abs(omega) < 6 ? '近直行' : (Math.abs(omega) < 16 ? '微' : '') + (omega > 0 ? '右转' : '左转')
+  $('direction').textContent = uncertain
+    ? '不确定'
+    : Math.abs(omega) < 6
+      ? '近直行'
+      : (Math.abs(omega) < 16 ? '微' : '') + (omega > 0 ? '右转' : '左转')
   $('turnID').textContent = bend.code
   $('turnTitle').textContent = bend.name
   $('turnNote').textContent = bendNote(lap, idx, bend)
@@ -144,14 +151,18 @@ function jump(k, i, r, compare = dual) {
   play(false)
   let prior = lap
   lap = k
-  const want = r ?? (compare ? ref : lap === 3 ? 0 : 3)
-  ref = want !== k ? want : prior !== k ? prior : k === 3 ? 0 : 3
+  const want = r ?? (compare ? ref : lap === best ? alternate : best)
+  ref = want !== k ? want : prior !== k ? prior : k === best ? alternate : best
   $('tabs')
     .querySelectorAll('button')
     .forEach((el, j) => el.setAttribute('aria-pressed', j === k))
+  const tabs = $('tabs')
+  const tab = tabs.children[k]
+  if (tabs.scrollWidth > tabs.clientWidth)
+    tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft + (tab.offsetWidth - tabs.clientWidth) / 2
   $('lapTag').textContent = '第 ' + pad(k + 1) + ' 圈'
   $('duration').textContent = time(dur(k))
-  $('maplabel').textContent = lap === 3 ? '赛道走线' : '赛道中线'
+  $('maplabel').textContent = D.id ? '估算轨迹' : lap === best ? '赛道走线' : '赛道中线'
   $('ref').innerHTML = D.t
     .map((a, j) => (j === k ? '' : '<option value="' + j + '">第 ' + pad(j + 1) + ' 圈</option>'))
     .join('')
@@ -160,14 +171,15 @@ function jump(k, i, r, compare = dual) {
   if (dual !== compare) showDual(compare)
   if (dual) syncOther(true)
 }
+$('tabs').classList.toggle('many', D.t.length > 7)
 D.t.forEach((a, k) => {
   const btn = document.createElement('button')
   btn.className = 'tab'
   btn.setAttribute(
     'aria-label',
-    '第 ' + (k + 1) + ' 圈，' + dur(k).toFixed(2) + ' 秒' + (k === 3 ? '，最快圈' : '')
+    '第 ' + (k + 1) + ' 圈，' + dur(k).toFixed(2) + ' 秒' + (k === best ? '，最快圈' : '')
   )
-  btn.title = '第 ' + (k + 1) + ' 圈 · ' + time(dur(k)) + (k === 3 ? ' · 最快圈' : '')
+  btn.title = '第 ' + (k + 1) + ' 圈 · ' + time(dur(k)) + (k === best ? ' · 最快圈' : '')
   btn.innerHTML =
     '<span class="long">第 ' +
     pad(k + 1) +
@@ -176,7 +188,7 @@ D.t.forEach((a, k) => {
     '</span><b>' +
     dur(k).toFixed(2) +
     '</b>' +
-    (k === 3 ? icon('trophy') : '')
+    (k === best ? icon('trophy') : '')
   btn.onclick = () => jump(k, idx, ref)
   $('tabs').append(btn)
 })

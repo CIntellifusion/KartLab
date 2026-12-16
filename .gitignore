@@ -12,3 +12,19 @@ __pycache__/
 .env
 .env.*
 src/simulator/test.html
+
+# Keep raw recordings and intermediate frames local. Only the curated
+# replay exports in these per-circuit directories belong in the site.
+/docs/*/*.mp4
+/docs/*/*.mov
+/docs/*/*.MP4
+/docs/*/*.MOV
+!/docs/*/onboard.mp4
+!/docs/*/fastest-lap.mp4
+/docs/*/*.jpg
+!/docs/*/preview.jpg
+!/docs/*/drive-preview.jpg
+!/docs/*/lines.jpg
+/docs/*/data/*.jpg
+!/docs/*/data/finish-frames.jpg
+!/docs/assets/*.jpg

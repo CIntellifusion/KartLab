@@ -69,7 +69,7 @@ export function makeStage({ D, bends, colors, seek }) {
     if (k !== lap) {
       pathChanged = true
       lap = k
-      route = k === 3 ? D.line : D.ctr
+      route = k === (D.best ?? 3) ? D.line : D.ctr
     }
     active = turn
     idx = i
@@ -121,7 +121,7 @@ export function makeStage({ D, bends, colors, seek }) {
       let best,
         penalty = 1e8,
         scale = small ? 21 : 29
-      let [ux, uy] = offsets[j]
+      let [ux, uy] = offsets[j % offsets.length]
       let angle = Math.atan2(uy, ux)
       for (const radius of [1, 1.4, 1.9, 2.25]) {
         for (let d = 0; d < 16; d++) {
@@ -247,6 +247,10 @@ export function makeStage({ D, bends, colors, seek }) {
     c.stroke()
     c.restore()
   }
+  const bounds = new T.Box3().setFromPoints(D.ctr.map(([x, z]) => vec(x, 0, z)))
+  const center = bounds.getCenter(vec())
+  const span = bounds.getSize(vec())
+  const extent = Math.max(span.x, span.z)
   let renderer
   try {
     renderer = new T.WebGLRenderer({
@@ -264,7 +268,7 @@ export function makeStage({ D, bends, colors, seek }) {
   renderer.shadowMap.autoUpdate = false
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(28, 1, 0.3, 1500),
-    target = vec(15, 0, 54)
+    target = D.id ? center : vec(15, 0, 54)
   const orbit = new OrbitControls(cam, world)
   orbit.target.copy(target)
   orbit.minDistance = 26
@@ -277,7 +281,7 @@ export function makeStage({ D, bends, colors, seek }) {
   })
   const key = new T.DirectionalLight(0xfff3e8, 1.9),
     hemi = new T.HemisphereLight(0xd2e6ff, 0x7b86ae, 1.55)
-  key.position.set(120, 146, 30)
+  key.position.copy(target).add(vec(105, 146, -24))
   key.target.position.copy(target)
   key.castShadow = true
   Object.assign(key.shadow.camera, { left: -124, right: 124, top: 124, bottom: -124, near: 1, far: 385 })
@@ -287,11 +291,11 @@ export function makeStage({ D, bends, colors, seek }) {
   key.shadow.normalBias = 0.048
   scene.add(hemi, key, key.target)
   const shadowPlane = new T.Mesh(
-    new T.PlaneGeometry(245, 245),
+    new T.PlaneGeometry(extent + 110, extent + 110),
     new T.ShadowMaterial({ opacity: 0.47, transparent: true, color: 0x04060a })
   )
   shadowPlane.rotation.x = -Math.PI / 2
-  shadowPlane.position.set(15, -0.09, 54)
+  shadowPlane.position.copy(target).setY(-0.09)
   shadowPlane.receiveShadow = true
   scene.add(shadowPlane)
   const bytes = Uint8Array.from(atob(raw), (s) => s.charCodeAt(0))
@@ -330,7 +334,7 @@ export function makeStage({ D, bends, colors, seek }) {
           mat.color.setHex(dark[name])
         }
         if (name === 'trees') mat.flatShading = true
-        if (name === 'barriers') mat.color.setHex(0x778593)
+        if (name === 'barriers' && !D.id) mat.color.setHex(0x778593)
         if (name === 'curbs') mat.color.setHex(0xffffff)
         m.material = mat
         m.castShadow = !/asphalt|edge|shoulder|curbs|timing_stripe/.test(name)
@@ -344,7 +348,7 @@ export function makeStage({ D, bends, colors, seek }) {
   )
   // Sparse cabinet lights mounted on trackside poles.
   const lamp = new T.MeshBasicMaterial({ color: 0xbadcf6 })
-  for (const j of [35, 65, 90, 120, 153, 328, 519, 565]) {
+  for (const j of D.id ? [] : [35, 65, 90, 120, 153, 328, 519, 565]) {
     let p = point(j, D.ctr),
       d = point(j + 1, D.ctr)
         .sub(point(j - 1, D.ctr))
@@ -420,7 +424,7 @@ export function makeStage({ D, bends, colors, seek }) {
     if (!w || !h) return
     const ratio = w / h,
       isTop = mode === 1,
-      dist = isTop ? 770 : 295
+      dist = isTop ? 770 : Math.max(295, extent * 1.7)
     const elev = isTop ? 89.9 : clamp(53.5 / ratio, 18, 56),
       yaw = isTop ? 0 : -19
     let e = radians(elev),
@@ -560,8 +564,8 @@ export function makeStage({ D, bends, colors, seek }) {
         }),
       render() {
         if (!dirty) return
-        const scale = Math.min((w - 80) / 145, (h - 102) / 126),
-          pr = ([x, z]) => [w / 2 - (x - 14) * scale, h / 2 - (z - 56) * scale]
+        const scale = Math.min((w - 80) / span.x, (h - 102) / span.z),
+          pr = ([x, z]) => [w / 2 - (x - center.x) * scale, h / 2 - (z - center.z) * scale]
         c.clearRect(0, 0, w, h)
         c.beginPath()
         D.ctr.map(pr).forEach(([x, y]) => c.lineTo(x, y))

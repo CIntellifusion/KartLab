@@ -133,7 +133,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 6px;
-  text-transform: uppercase;
+  text-transform: none;
   font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: -1.3px;
   font-size: clamp(21px, 1.8vw, 32px);
@@ -1498,4 +1498,72 @@ body.driving #app {
 .logo {
   color: inherit;
   text-decoration: none;
+}
+
+/* Allow longer sessions to keep their full set of lap buttons at small sizes. */
+#tabs {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #425368 transparent;
+  justify-content: safe flex-end;
+  position: relative;
+}
+#tabs .tab {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+#tabs.many .tab {
+  padding-inline: clamp(3px, 0.55vw, 12px);
+}
+@media (max-width: 1510px) {
+  #tabs.many .long {
+    display: none;
+  }
+  #tabs.many .short {
+    display: inline;
+  }
+}
+@media (max-width: 650px) {
+  #tabs .tab {
+    min-width: 39px;
+  }
+}
+
+.logo {
+  --brand-accent: var(--accent);
+  white-space: nowrap;
+  font-size: clamp(18px, 1.54vw, 28px);
+  letter-spacing: -0.045em;
+}
+.logo .wordmark em {
+  display: inline;
+}
+@media (max-width: 700px) {
+  .head-brand h1 {
+    display: none;
+  }
+}
+@media (max-width: 525px) {
+  .logo {
+    font-size: 14px;
+  }
+  .logo svg {
+    width: 26px;
+    height: 23px;
+  }
+}
+@media (max-width: 389px) {
+  .logo {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .logo svg {
+    width: 21px;
+  }
+  #head {
+    gap: 4px;
+  }
+  #report .icon {
+    display: none;
+  }
 }

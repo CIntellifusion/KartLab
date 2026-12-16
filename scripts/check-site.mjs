@@ -31,7 +31,7 @@ try {
       ...Array.from(document.images).map((i) => i.naturalWidth),
     ])
     console.log(width, status)
-    assert.ok(status[0] <= width && status[2] > 0 && status[3] > 0)
+    assert.ok(status[0] <= width && status.slice(2).every((width) => width > 0))
     await page.screenshot({
       path: join(tmpdir(), 'kl-site-' + width + '.jpg'),
       quality: 94,

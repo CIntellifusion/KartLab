@@ -1,7 +1,9 @@
 // The rental kart at Baolong. All positions below are in metres (+X forward, +Z right).
 // Approximate dimensions. The shell, roll hoop and plate follow visible karts in the
 // pit queue. The player’s own rear plate is out of frame, so 04 identifies the reference lap.
+import brand from '../brand.json' with { type: 'json' }
 import * as T from 'three'
+import { venue, isBaolong, isShanghai } from './track.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const V = (...a) => new T.Vector3(...a)
@@ -13,8 +15,8 @@ const black = 0x111620,
   grey = 0x3d4750,
   silver = 0xb2c0c9,
   white = 0xf5f5ee
-const red = 0xee2353,
-  wine = 0x940f3e,
+const red = isBaolong ? 0xee2353 : isShanghai ? 0xff462a : 0x167ac8,
+  wine = isBaolong ? 0x940f3e : isShanghai ? 0x861b15 : 0x143060,
   yellow = 0xffc339,
   fabric = 0xe3e8e8
 
@@ -28,9 +30,7 @@ class Parts {
   }
   add(g, color, p = [0, 0, 0], rot = null) {
     if (rot)
-      g.applyQuaternion(
-        rot.isQuaternion ? rot : new T.Quaternion().setFromEuler(new T.Euler(...rot)),
-      )
+      g.applyQuaternion(rot.isQuaternion ? rot : new T.Quaternion().setFromEuler(new T.Euler(...rot)))
     g.translate(...p)
     const { position, normal } = g.attributes,
       start = this.p.length / 3,
@@ -60,13 +60,13 @@ class Parts {
       V(...a)
         .addScaledVector(v, 0.5)
         .toArray(),
-      new T.Quaternion().setFromUnitVectors(up, v.normalize()),
+      new T.Quaternion().setFromUnitVectors(up, v.normalize())
     )
   }
   hose(points, r, c, n = 20, loop = false, segments = 8) {
     const curve = new T.CatmullRomCurve3(
       points.map((a) => V(...a)),
-      loop,
+      loop
     )
     return this.add(new T.TubeGeometry(curve, n, r, segments, loop), c)
   }
@@ -137,19 +137,20 @@ function decals(parent) {
   c.fillStyle = '#18171d'
   c.font = 'italic 900 170px Arial, sans-serif'
   c.fillText('04', 123, 99)
-  c.fillStyle = '#ff315d'
-  c.font = 'italic 900 89px Arial, sans-serif'
-  c.fillText('BL RACING', 647, 76)
+  c.fillStyle = venue === 'xingang' ? '#4ed6ff' : '#ff315d'
+  c.font = isBaolong ? 'italic 900 89px Arial, sans-serif' : 'italic 900 68px Arial, sans-serif'
+  if (isBaolong) c.fillText('BL RACING', 647, 76)
+  else c.fillText(brand.name, 636, 76, 484)
   for (const x of [298, 911])
     for (let i = 0; i < 3; i++)
       for (let j = 0; j < 3; j++)
         if ((i + j) % 2 === 0) c.fillRect(x + 26 * i - 7 * j, 34 + 24 * j, 26, 24)
   c.fillStyle = '#f5f4ec'
   c.font = 'italic 900 165px Arial, sans-serif'
-  c.fillText('BAOLONG', 512, 295)
+  c.fillText(venue.toUpperCase(), 512, 295, 1000)
   c.fillStyle = '#fff'
   for (let i = 0; i < 4; i++) c.fillRect(11 + i * 62, 423, 48, 45)
-  c.fillStyle = '#f8315b'
+  c.fillStyle = venue === 'xingang' ? '#32b8ee' : '#f8315b'
   c.fillRect(259, 423, 753, 45)
   const tex = new T.CanvasTexture(canvas)
   tex.colorSpace = T.SRGBColorSpace
@@ -171,7 +172,7 @@ function decals(parent) {
         ...V(...center)
           .addScaledVector(V(...right), i - 0.5)
           .addScaledVector(V(...top), j - 0.5)
-          .toArray(),
+          .toArray()
       )
       uv.push((x + i * w) / 1024, 1 - (y + (1 - j) * h) / 512)
     }
@@ -189,7 +190,7 @@ function decals(parent) {
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2))
   g.setIndex(indices)
   const mesh = new T.Mesh(g, material)
-  mesh.name = 'Baolong 04'
+  mesh.name = venue + ' 04'
   parent.add(mesh)
 }
 
@@ -229,7 +230,7 @@ function body(parent, mat) {
       ],
       0.026,
       wine,
-      14,
+      14
     )
     b.rod([0.23, 0.18, 0.33 * s], [0.4, 0.21, 0.58 * s], 0.013, silver)
     b.rod([-0.23, 0.18, 0.33 * s], [-0.36, 0.22, 0.58 * s], 0.013, silver)
@@ -242,7 +243,7 @@ function body(parent, mat) {
         [0.209, 0.316, 0.132, 0.216, 0.482 * s],
         [0.355, 0.262, 0.11, 0.216, 0.489 * s],
       ],
-      red,
+      red
     )
     b.box([0.01, 0.318, 0.527 * s], [0.416, 0.005, 0.045], white, 0, [0, -0.077, 0])
     b.box([0.0, 0.319, 0.469 * s], [0.427, 0.004, 0.021], black, 0, [0, -0.077, 0])
@@ -255,7 +256,7 @@ function body(parent, mat) {
         [-0.466, 0.341, 0.12, 0.197, 0.494 * s],
         [-0.373, 0.281, 0.12, 0.192, 0.494 * s],
       ],
-      grey,
+      grey
     )
     b.box([-0.575, 0.342, s * 0.492], [0.225, 0.004, 0.064], white, 0, [0, -0.07, 0])
     b.box([-0.575, 0.345, s * 0.474], [0.227, 0.004, 0.027], red, 0, [0, -0.07, 0])
@@ -266,7 +267,7 @@ function body(parent, mat) {
         [0.655, 0.312, 0.115, 0.201, 0.494 * s],
         [0.82, 0.233, 0.116, 0.174, 0.468 * s],
       ],
-      red,
+      red
     )
     b.box([0.556, 0.316, s * 0.492], [0.2, 0.005, 0.064], white, 0, [0, 0.08, -0.014])
     b.box([0.556, 0.319, s * 0.47], [0.2, 0.003, 0.021], black, 0, [0, 0.08, -0.014])
@@ -278,7 +279,7 @@ function body(parent, mat) {
       [0.761, 0.26, 0.482, 0.143],
       [0.897, 0.233, 0.471, 0.119],
     ],
-    white,
+    white
   )
   b.shell(
     [
@@ -287,7 +288,7 @@ function body(parent, mat) {
       [0.746, 0.29, 0.134, 0.229],
       [0.828, 0.241, 0.111, 0.193],
     ],
-    red,
+    red
   )
   b.shell(
     [
@@ -295,7 +296,7 @@ function body(parent, mat) {
       [0.386, 0.52, 0.182, 0.457],
       [0.735, 0.275, 0.109, 0.21],
     ],
-    black,
+    black
   )
   b.hose(
     [
@@ -307,7 +308,7 @@ function body(parent, mat) {
     ],
     0.007,
     rubber,
-    24,
+    24
   )
   b.rod([0.411, 0.159, 0], [0.141, 0.471, 0], 0.016, silver)
   b.rod([0.264, 0.315, 0], [0.153, 0.454, 0], 0.034, black)
@@ -325,7 +326,7 @@ function body(parent, mat) {
         [-0.469, 0.997, 0],
       ],
       0.016,
-      black,
+      black
     )
     b.rod([-0.476, 0.746, 0.133 * s], [-0.725, 0.32, 0.096 * s], 0.014, black)
     b.rod([-0.717, 0.328, 0.097 * s], [-0.702, 0.358, 0.1 * s], 0.021, silver, 0.021)
@@ -344,7 +345,7 @@ function body(parent, mat) {
       [-0.69, 0.345, 0.406, 0.197],
       [-0.354, 0.321, 0.38, 0.174],
     ],
-    dark,
+    dark
   )
   for (let i = -1; i <= 1; i++)
     for (let j = 0; j < 3; j++)
@@ -353,7 +354,7 @@ function body(parent, mat) {
         [0.019, 0.011, 0.157],
         0x090e15,
         0.004,
-        [0, 0, 0.131],
+        [0, 0, 0.131]
       )
   b.box([-0.603, 0.364, 0.224], [0.237, 0.088, 0.194], rubber, 0.018)
   b.box([-0.607, 0.416, 0.23], [0.225, 0.047, 0.19], red, 0.021)
@@ -368,7 +369,7 @@ function body(parent, mat) {
     ],
     0.008,
     black,
-    16,
+    16
   )
   b.hose(
     [
@@ -379,21 +380,13 @@ function body(parent, mat) {
     ],
     0.006,
     wine,
-    16,
+    16
   )
   b.box([-0.613, 0.416, -0.183], [0.048, 0.028, 0.028], grey, 0.007)
   for (const s of [-1, 1])
-    b.rod(
-      [-0.607 + 0.094 * s, 0.438, 0.16],
-      [-0.607 + 0.094 * s, 0.446, 0.16],
-      0.008,
-      grey,
-      0.008,
-      6,
-    )
+    b.rod([-0.607 + 0.094 * s, 0.438, 0.16], [-0.607 + 0.094 * s, 0.446, 0.16], 0.008, grey, 0.008, 6)
   b.rod([-0.603, 0.355, -0.235], [-0.704, 0.391, -0.228], 0.061, grey)
-  for (let j = 0; j < 6; j++)
-    b.box([-0.594, 0.355 + j * 0.012, -0.231], [0.134, 0.006, 0.142], silver)
+  for (let j = 0; j < 6; j++) b.box([-0.594, 0.355 + j * 0.012, -0.231], [0.134, 0.006, 0.142], silver)
   b.rod([-0.424, 0.37, -0.277], [-0.756, 0.37, -0.276], 0.046, grey, 0.046, 18)
   b.rod([-0.746, 0.37, -0.276], [-0.791, 0.37, -0.276], 0.034, silver, 0.035, 16)
   b.rod([-0.791, 0.37, -0.276], [-0.793, 0.37, -0.276], 0.028, black, 0.028, 16)
@@ -458,7 +451,7 @@ function driver(parent, mat) {
       ],
       0.019,
       rubber,
-      12,
+      12
     )
   }
   const shirt = torso.mesh(parent, mat)
@@ -538,7 +531,7 @@ function driver(parent, mat) {
       black,
       18,
       false,
-      12,
+      12
     )
     // Knuckles, curled fingers and opposed thumb stay on the rotating wheel.
     rim.oval([-0.016, 0.043, 0.187 * s], [0.041, 0.058, 0.04], skin, [0.26 * s, 0, 0], 18)
@@ -560,7 +553,7 @@ function driver(parent, mat) {
       skin,
       14,
       false,
-      12,
+      12
     )
     rim.oval([0.002, 0.071, 0.13 * s], [0.012, 0.016, 0.016], skin)
     const sleeve = new Parts(),
@@ -616,12 +609,11 @@ function driver(parent, mat) {
 
 export function makeKart() {
   const group = new T.Group()
-  group.name = 'Baolong rental kart 04'
+  group.name = venue + ' rental kart 04'
   const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.52, metalness: 0.08 })
   body(group, mat)
   const wheels = []
-  for (const s of [-1, 1])
-    for (const front of [true, false]) wheels.push(wheel(group, mat, front, s))
+  for (const s of [-1, 1]) for (const front of [true, false]) wheels.push(wheel(group, mat, front, s))
   const pose = driver(group, mat)
   const strips = new Parts()
   for (const s of [-1, 1]) strips.box([-0.969, 0.169, 0.403 * s], [0.005, 0.019, 0.118], 0xff361f)

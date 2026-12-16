@@ -1,4 +1,4 @@
-import { P, at, lookup, sample, bends, refTime } from './track.js'
+import { P, at, lookup, sample, bends, refTime, bounds, isBaolong, length } from './track.js'
 export const $ = (id) => document.getElementById(id)
 const icons = {
   review: '<path d="M3 3v17h18M6 14l5-6 4 4 6-8"/>',
@@ -14,8 +14,7 @@ const icons = {
   close: '<path d="M5 5l14 14M19 5 5 19"/>',
   pause: '<path d="M8.5 5v14m7-14v14" stroke-width="3.6"/>',
   camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>',
-  touch:
-    '<path d="M7 13V5a2 2 0 1 1 4 0v6-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5l-3 5H9l-6-7q0-3 4-1Z"/>',
+  touch: '<path d="M7 13V5a2 2 0 1 1 4 0v6-2a2 2 0 0 1 4 0v2a2 2 0 0 1 4 0v5l-3 5H9l-6-7q0-3 4-1Z"/>',
   left: '<path d="M15 5l-7 7 7 7" stroke-width="3"/>',
   right: '<path d="M9 5l7 7-7 7" stroke-width="3"/>',
   reset: '<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
@@ -26,13 +25,6 @@ export const icon = (name) =>
   '</svg>'
 export function drawUI() {
   document.querySelectorAll('[data-icon]').forEach((o) => (o.innerHTML = icon(o.dataset.icon)))
-  document
-    .querySelectorAll('.brand')
-    .forEach(
-      (o) =>
-        (o.innerHTML =
-          '<svg viewBox="0 0 51 30" fill="currentColor" aria-hidden="true"><path d="M1 29 11 1h6L7 29zM11 29 21 1h10L21 29zM26 16 40 1h11L36 16l8 13H32z"/></svg>KARTLAB'),
-    )
   for (let i = 0; i < 19; i++) $('gbar').append(document.createElement('i'))
 }
 export const timeFmt = (s) => {
@@ -47,7 +39,14 @@ export const timeFmt = (s) => {
   )
 }
 export const signed = (s) => (s < 0 ? '−' : '+') + Math.abs(s).toFixed(2)
-const pos = (x, z) => [x * 2.96 + 191, z * 2.96 + 37]
+const scale = Math.min(422 / bounds.w, 334 / bounds.h)
+const pos = isBaolong
+  ? (x, z) => [x * 2.96 + 191, z * 2.96 + 37]
+  : (x, z) => [(x - bounds.x) * scale + 245, (z - bounds.z) * scale + 202]
+const stripe = sample(0),
+  [sx, sz] = pos(stripe.x, stripe.z)
+const tx = 15 * Math.sin(stripe.yaw),
+  tz = 15 * Math.cos(stripe.yaw)
 const route = new Path2D()
 P.forEach((p, i) => route[i ? 'lineTo' : 'moveTo'](...pos(p[2], p[3])))
 function map(s) {
@@ -64,8 +63,8 @@ function map(s) {
   c.lineWidth = 6
   c.strokeStyle = 'white'
   c.beginPath()
-  c.moveTo(191, 22)
-  c.lineTo(191, 52)
+  c.moveTo(sx + tx, sz - tz)
+  c.lineTo(sx - tx, sz + tz)
   c.stroke()
   if (s.opt.ghost && s.lap && s.time < refTime) {
     const p = sample(lookup(s.time, 0), 0, true)
@@ -104,7 +103,8 @@ export function telemetry(s, best) {
   $('last').textContent = timeFmt(s.record.at(-1)?.time)
   $('speed').textContent = Math.round(Math.abs(k.v) * 3.6)
   $('gear').textContent = k.v < -0.02 ? 'R' : 'D'
-  $('surface').textContent = k.grass > 0.16 ? '草地' : k.curb > 0.1 ? '路肩' : '沥青'
+  $('surface').textContent =
+    k.grass > 0.16 ? (isBaolong ? '草地' : '缓冲区') : k.curb > 0.1 ? '路肩' : '沥青'
   $('load').textContent = (Math.abs(k.ay) / 9.80665).toFixed(2)
   $('brake').style.transform = 'scaleX(' + k.brake + ')'
   $('gas').style.transform = 'scaleX(' + k.throttle + ')'
@@ -113,9 +113,14 @@ export function telemetry(s, best) {
   for (let i = 0; i < bars.length; i++)
     bars[i].style.background =
       i < k.load * 19 - 0.2 ? (i < 14 ? '#78f5d4' : i < 17 ? '#ffda30' : '#fe6a45') : ''
-  const b = k.road.u >= 590 ? 0 : bends.findLastIndex((q) => k.road.u >= q[1])
+  const b = (isBaolong ? k.road.u >= 590 : k.road.s > length - 7)
+    ? 0
+    : bends.findLastIndex((q) => k.road.u >= q[1])
   if (b !== oldBend) {
-    $('bend').innerHTML = '<b class="accent">' + bends[b][0] + '</b>' + bends[b][3]
+    const code = document.createElement('b')
+    code.className = 'accent'
+    code.textContent = bends[b][0]
+    $('bend').replaceChildren(code, bends[b][3])
     oldBend = b
   }
   const delta = s.delta()

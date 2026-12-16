@@ -1,0 +1,55 @@
+[
+  {
+    "id": "baolong",
+    "name": "宝龙",
+    "title": "深圳宝龙竞速",
+    "label": "SHENZHEN / BAOLONG CIRCUIT",
+    "date": "2026-12-13",
+    "folder": "analyst",
+    "method": "imu-optical",
+    "width": 8.5
+  },
+  {
+    "id": "shanghai",
+    "name": "上海",
+    "title": "上海",
+    "temporaryName": true,
+    "label": "SHANGHAI / SEPTEMBER SESSION",
+    "date": "2026-09-28",
+    "folder": "shanghai",
+    "method": "imu",
+    "width": 8,
+    "timing": "以横跨赛道的黑白方格线为参照。最后约 0.2 秒被车头遮挡，按方格在画面里的宽度变化推算过线时刻。",
+    "evidence": "使用 15,972 组相机姿态与加速度样本，少量引入路面光流，按多圈方向变化对齐并约束相邻路段间距。方向变化包含驾驶者身体和头部的运动，车速没有独立轮速或 GPS 校验。",
+    "event": {
+      "lap": 6,
+      "start": 354,
+      "end": 362,
+      "title": "第 6 圈 · 前车密集",
+      "note": "前方和侧面有多辆车，车头与镜头朝向变化很大。这一段的估速与位置对齐误差较大，比较圈速时要考虑前车。"
+    }
+  },
+  {
+    "id": "xingang",
+    "name": "新港",
+    "title": "新港",
+    "label": "XINGANG / AUGUST SESSION",
+    "date": "2026-08-08",
+    "folder": "xingang",
+    "method": "optical",
+    "width": 7,
+    "timing": "以悬挂计时板附近的横线作为同一位置的计圈参照。",
+    "evidence": "原片没有相机惯性轨。用多圈光流和固定地标还原弯向，追踪发动机声音中反复变化的谐波估计相对速度。以 47 Hz 约对应 56.4 km/h 作为建模假设，无法独立验证绝对速度和赛道长度。",
+    "event": {
+      "lap": 3,
+      "start": 150.6,
+      "end": 164.5,
+      "title": "第 3 圈 · 打转后恢复行驶",
+      "note": "约 02:31 开始连续修正，车头一度朝向外侧蓝白胎墙。保留实际圈时，这一段位置按前后画面插值。第 3 圈不参与赛道重建或车辆调校。",
+      "hideSpeed": true
+    },
+    "excludedLaps": [
+      2
+    ]
+  }
+]

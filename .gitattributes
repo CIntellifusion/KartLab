@@ -4,6 +4,9 @@
 *.png binary
 *.mp4 binary
 *.zip binary
-docs/analyst/*.html linguist-generated=true -diff
+docs/*/*.html linguist-generated=true -diff
 src/analyst/d.json linguist-generated=true
 src/simulator/track.json linguist-generated=true
+*.npz binary
+src/tracks/*/d.json linguist-generated=true
+src/tracks/*/track.json linguist-generated=true
