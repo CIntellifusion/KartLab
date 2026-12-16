@@ -27,6 +27,9 @@ for name in mandatory:
 
 with ZipFile(OUT, 'w') as bundle:
     for file in sorted(SITE.rglob('*')):
+        # Branch demos are published on Pages only, outside the stable offline app.
+        if file.relative_to(SITE).parts[0] == 'preview':
+            continue
         if file.is_symlink():
             raise ValueError(f'Unexpected symlink {file}')
         if not file.is_file() or any(p.startswith('.') for p in file.relative_to(SITE).parts):
