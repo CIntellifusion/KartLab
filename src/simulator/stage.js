@@ -2,6 +2,8 @@ import * as T from 'three'
 import { makeKart } from './kart.js'
 import { texture } from './landscape.js'
 import { buildVenue } from './venue.js'
+import { makeVisorEffect } from './visor.js'
+import { makeHelmetMotion } from './helmet-motion.js'
 import {
   angle,
   lookup,
@@ -14,7 +16,10 @@ import {
   isShanghai,
   length,
   at,
+  wrap,
 } from './track.js'
+const gravity = 9.80665,
+  maxHelmetRoll = Math.PI / 12
 export async function initStage(canvas) {
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -25,6 +30,8 @@ export async function initStage(canvas) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
+  const renderVisor = makeVisorEffect(renderer)
+  const headMotion = makeHelmetMotion()
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(48, 1, 0.047, 640)
   scene.fog = new T.FogExp2(isShanghai ? 0x929ba8 : 0xd3e4e8, isBaolong ? 0.0068 : 0.0058)
@@ -114,6 +121,9 @@ export async function initStage(canvas) {
     lastView = -1,
     roll = 0,
     lat = 0,
+    headYaw = 0,
+    helmetPitch = null,
+    visorMotion = 0,
     prevMenu = null
   let scale = Math.min(devicePixelRatio || 1, 1.5)
   const resize = () => {
@@ -128,12 +138,16 @@ export async function initStage(canvas) {
   function snap() {
     yaw = null
     roll = 0
+    headYaw = 0
+    helmetPitch = null
+    visorMotion = 0
+    headMotion.reset()
   }
   function render(session, menu, view, count, dt, body = session.k) {
     if (canvas.clientWidth !== width || canvas.clientHeight !== height) resize()
     const k = body,
       ratio = cam.aspect
-    const cockpit = !menu && view === 1
+    const helmet = !menu && view === 1
     if (prevMenu !== menu) {
       // Static shadow map for the circuit. In the grid view it includes the parked kart.
       kart.group.traverse((m) => {
@@ -148,7 +162,7 @@ export async function initStage(canvas) {
     }
     guide.visible = !menu && session.opt.line
     lamp.color.setHex(count > 0 ? 0xff3535 : 0x62ff89)
-    kart.update(menu ? -0.16 : k.steer, k.distance, k.brake, cockpit)
+    kart.update(menu ? -0.16 : k.steer, k.distance, k.brake, helmet)
     ghost.group.visible = false
     if (!menu && session.opt.ghost && session.lap > 0 && session.time < refTime) {
       const u = lookup(session.time, 0),
@@ -195,7 +209,8 @@ export async function initStage(canvas) {
       const vibrations =
         (Math.sin(k.distance * 7.48) * k.curb * 0.021 + Math.sin(k.distance * 14) * k.grass * 0.013) *
         motion
-      const y = 0.012 + vibrations + k.curb * 0.058 - k.grass * 0.076
+      const sway = helmet ? headMotion.update(k, dt) : null
+      const y = 0.012 + (helmet ? sway.y * 0.25 : vibrations) + k.curb * 0.058 - k.grass * 0.076
       kart.group.position.set(k.x, y, k.z)
       kart.group.rotation.set(0, -k.yaw, 0)
       if (yaw === null) {
@@ -204,20 +219,40 @@ export async function initStage(canvas) {
       }
       yaw += angle(k.yaw - yaw) * (1 - Math.exp(-dt * 11))
       lat = mix(lat, k.ay, 1 - Math.exp(-dt * 6))
-      const heading = cockpit ? k.yaw : yaw
+      const heading = helmet ? k.yaw : yaw
       const co = Math.cos(heading),
         si = Math.sin(heading)
       let x = -3.53,
         h = 1.87,
         pitch = 0.241,
-        side = 0.024 * lat
+        side = 0.024 * lat,
+        rollTarget = lat * 0.0017,
+        aim = heading + 0.116 * clamp(ratio, 0.32, 1) * clamp(motion, 0.35, 1) * k.r
       cam.fov = 54 + motion * 4
-      if (cockpit) {
-        x = -0.282
-        h = 0.886
-        pitch = (isBaolong ? 0.164 : isShanghai ? 0.225 : 0.26) - k.ax * 0.004
-        side = 0.003 * lat
-        cam.fov = 68 + motion * 2
+      if (helmet) {
+        // The head looks where the kart will be in a moment, so it turns into
+        // the apex and follows the exit instead of staring down the chassis.
+        const ahead = k.road.s + 11 + 0.55 * Math.abs(k.v)
+        const lead = sample(lookup(wrap(ahead, length), 1), 0, true)
+        const want = clamp(angle(Math.atan2(lead.z - k.z, lead.x - k.x) - k.yaw), -0.42, 0.42)
+        // 平滑凝视并限制转头速度，连续换向时不让画面突然甩动。
+        headYaw += clamp((want - headYaw) * (1 - Math.exp(-dt * 3)), -0.55 * dt, 0.55 * dt)
+        // Cornering throws the body to the outside of the turn while the head
+        // counter-steers towards the corner, so the horizon rolls one way and
+        // the view turns the other.
+        // 入弯的慢速外倾独立于路面碎震强度，让面罩开口内的地平线明显倾斜。
+        const lean = clamp(lat * 0.018, -0.2, 0.2) * sway.activity
+        // 双眼之间的中心眼点，没有固定的侧置相机偏移。
+        x = -0.252
+        h = 0.892
+        const pitchTarget = isBaolong ? 0.164 : isShanghai ? 0.225 : 0.26
+        helmetPitch = mix(helmetPitch ?? pitchTarget, pitchTarget, 1 - Math.exp(-dt * 4))
+        pitch = helmetPitch + sway.pitch
+        side = -0.45 * lean
+        // 使用实际侧向加速度并缩小增益：0.5 G 约 8.9°，达到 1 G 时封顶 15°。
+        rollTarget = clamp(Math.atan2(lat, gravity) / 3, -maxHelmetRoll, maxHelmetRoll)
+        aim = heading + headYaw + sway.yaw
+        cam.fov = 70
       }
       if (view === 2) {
         x = -5
@@ -229,22 +264,34 @@ export async function initStage(canvas) {
       if (ratio < 1.23) cam.fov = Math.min(95, cam.fov + 26 * (1.23 - ratio))
       cam.position.set(
         k.x + co * x - si * side,
-        h + vibrations * (cockpit ? 0.74 : 0.25),
+        h + (helmet ? 0 : vibrations * 0.25),
         k.z + si * x + co * side
       )
-      const aim =
-        heading + (cockpit ? 0.05 : 0.116 * clamp(ratio, 0.32, 1) * clamp(motion, 0.35, 1)) * k.r
+      if (helmet) {
+        // 竖直沿地面的 Y 轴，前后与左右只使用车辆水平朝向；不随头盔侧倾旋转。
+        cam.position.x += co * sway.x - si * sway.z
+        cam.position.y += sway.y
+        cam.position.z += si * sway.x + co * sway.z
+      }
       cam.lookAt(
         cam.position.x + Math.cos(aim),
         cam.position.y - Math.tan(pitch),
         cam.position.z + Math.sin(aim)
       )
-      roll = mix(roll, lat * (cockpit ? 0.0033 : 0.0017), 1 - Math.exp(-dt * 6))
-      cam.rotateZ(roll)
+      if (helmet)
+        roll += clamp((rollTarget - roll) * (1 - Math.exp(-dt * 5)), -1.2 * dt, 1.2 * dt)
+      else roll = mix(roll, rollTarget, 1 - Math.exp(-dt * 6))
+      // 叠加小幅晃动后仍执行硬限位，防止总倾斜超过 ±15°。
+      cam.rotateZ(helmet ? clamp(roll + sway.roll, -maxHelmetRoll, maxHelmetRoll) : roll)
     }
     cam.updateProjectionMatrix()
     sky.position.copy(cam.position)
-    renderer.render(scene, cam)
+    if (helmet) {
+      // 起步逐渐出现拖影，刹停后消退；中心视野始终保持清晰。
+      const speedBlur = clamp((Math.abs(k.v) - 2) / 14, 0, 1)
+      visorMotion = mix(visorMotion, speedBlur, 1 - Math.exp(-dt * 5))
+      renderVisor(scene, cam, visorMotion)
+    } else renderer.render(scene, cam)
   }
   return {
     render,

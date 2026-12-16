@@ -61,6 +61,13 @@
       <button id="full" title="全屏 (F)" aria-label="全屏" data-icon="full"></button>
       <button id="pause" title="暂停 (Esc)" aria-label="暂停" data-icon="pause"></button>
     </aside>
+    <div id="visor" aria-hidden="true">
+      <svg class="helmet-shell" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#020304" d="M0 0H1000V76Q500 248 0 76Z" />
+        <path fill="#020304" d="M0 588Q500 426 1000 588V600H0Z" />
+        <path fill="none" stroke="#262a30" stroke-width="2" d="M0 76Q500 248 1000 76M0 588Q500 426 1000 588" />
+      </svg>
+    </div>
     <section id="hud">
       <div class="timing">
         <div id="lapTitle" class="accent">发车区</div>
@@ -115,7 +122,7 @@
           <dt>制动 / 倒车</dt>
           <dd>空格制动，按住 S 或 ↓ 刹停后倒车</dd>
           <dt>视角 / 回正</dt>
-          <dd>C 切换跟车、驾驶舱和高位视角，R 回正</dd>
+          <dd>C 切换跟车、头盔和高位视角，R 回正</dd>
           <dt>辅助 / 声音</dt>
           <dd>L 切换走线，G 切换影子车，M 静音</dd>
           <dt>暂停 / 全屏</dt>
